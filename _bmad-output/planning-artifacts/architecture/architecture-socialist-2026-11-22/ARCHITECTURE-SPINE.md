@@ -85,7 +85,7 @@ flowchart TD
   | `data/system` | `policy`, Prisma client |
   | `policy`, `fetch`, `media` | nothing beyond `core` |
   | `cli` | `auth`, `data/system` |
-  | `core` | nothing app-level. It holds config, logger, ID generator, `clientIp`, and error types. |
+  | `core` | nothing app-level. It holds config, logger, clock, ID generator, `clientIp`, and error types. |
 
   - **Database access.** Only `data/**` imports the generated Prisma client, except that `auth/` goes through Better-Auth's adapter.
   - **Transactions.** They are opened only by `data.tx(fn)`. Inside Better-Auth hooks, the only transaction is Better-Auth's own (AD-13).
@@ -601,7 +601,7 @@ apps/
     theme/           # Mantine theme, cssVariablesResolver, global CSS
     ui/              # presentational components, showToast
   server/src/
-    core/            # config, logger, ids, clientIp, errors
+    core/            # config, logger, clock, ids, clientIp, errors
     http/            # Hono app, auth allowlist, graphql guard, secureHeaders, SPA, /media, /healthz
     graphql/         # Yoga + plugins, node registry, thin resolvers, codegen output
     services/        # domain writes, account, admin, invites, media authorization
