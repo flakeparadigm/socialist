@@ -19,3 +19,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
   summary: Confirm the first GitHub Actions run of `pnpm check` on `ubuntu-slim` (10-minute timeout) is green, and record its wall time, before treating Story 1.1 as done.
   evidence: The 1.1d verification-gap review found the runner switch can only be verified by a real CI run. `ubuntu-slim` is a 1-vCPU container runner with a hard 15-minute limit, and the boundaries suite spawns oxlint about 18 times. Locally `pnpm check` takes about 2 s.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
+  summary: Supersedes the `ubuntu-slim` CI check. Confirm the first GitHub Actions run of `pnpm check` on `ubuntu-latest` is green before treating Story 1.1 as done.
+  evidence: `ubuntu-slim` failed twice, because oxlint's JS-plugin allocator pool panics when the container refuses its 4 GiB virtual reservations, even with `--threads=1`. CI was reverted to `ubuntu-latest` (15-minute timeout) at the user's decision. No CI run has passed yet.

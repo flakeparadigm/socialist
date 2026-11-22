@@ -164,7 +164,7 @@ let diagnostics: Diagnostic[] = [];
 function spawnOxlint(config: string, targets: string[]) {
   const run = spawnSync(
     path.join(REPO, "node_modules", ".bin", "oxlint"),
-    ["--threads=1", "-c", config, "--format", "json", ...targets],
+    ["-c", config, "--format", "json", ...targets],
     { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 45_000 },
   );
   if (run.error) throw new Error(`oxlint failed to run: ${run.error.message}`);

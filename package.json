@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "oxlint --threads=1 --ignore-pattern 'tooling/lint-fixtures/**'",
+    "lint": "oxlint --ignore-pattern 'tooling/lint-fixtures/**'",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r exec tsc --noEmit -p tsconfig.json",
