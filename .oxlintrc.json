@@ -27,6 +27,13 @@
           "media": [],
           "core": [],
           "cli": ["auth", "data/system"]
+        },
+        "web": {
+          "routes": ["features", "relay", "ui", "theme"],
+          "features": ["relay", "ui", "theme"],
+          "relay": [],
+          "ui": ["theme"],
+          "theme": []
         }
       }
     ]
