@@ -34,7 +34,19 @@
           "relay": [],
           "ui": ["theme"],
           "theme": []
-        }
+        },
+        "prisma": {
+          "packages": ["@prisma/*", "prisma"],
+          "paths": ["apps/server/src/data/generated/**"],
+          "allowIn": ["data", "data/system"]
+        },
+        "banned": [
+          {
+            "packages": ["metascraper-*", "@metascraper/helpers"],
+            "allowIn": ["apps/server/src/previews/metascraper.ts"],
+            "ad": "AD-14"
+          }
+        ]
       }
     ]
   },

@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { SERVER_MODULES, WEB_LAYERS } from "./oxlint-plugin-socialist/index.ts";
+import { matchesPackage, SERVER_MODULES, WEB_LAYERS } from "./oxlint-plugin-socialist/index.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..");
 const FIXTURES = path.join(REPO, "tooling", "lint-fixtures");
@@ -58,6 +58,22 @@ const AD_1_WEB = {
   theme: [],
 };
 const WEB_TABLE: Record<string, string[]> = AD_1_WEB;
+
+// A literal copy of AD-1's Prisma rule: only `data` and `data/system` import the Prisma client.
+const AD_1_PRISMA = {
+  packages: ["@prisma/*", "prisma"],
+  paths: ["apps/server/src/data/generated/**"],
+  allowIn: ["data", "data/system"],
+};
+
+// A literal copy of the AD-14 ban: metascraper plugins and helpers only in the previews adapter.
+const BANNED = [
+  {
+    packages: ["metascraper-*", "@metascraper/helpers"],
+    allowIn: ["apps/server/src/previews/metascraper.ts"],
+    ad: "AD-14",
+  },
+];
 const LAYERS = Object.keys(WEB_TABLE);
 
 function ad1Allows(from: string, to: string, file: string): boolean {
@@ -145,7 +161,7 @@ const generated = new Map<string, { name: string; spec: string; expected: number
 const byFile = new Map<string, Diagnostic[]>();
 let diagnostics: Diagnostic[] = [];
 
-function runOxlint(config: string, targets: string[]): Diagnostic[] {
+function spawnOxlint(config: string, targets: string[]) {
   const run = spawnSync(
     path.join(REPO, "node_modules", ".bin", "oxlint"),
     ["-c", config, "--format", "json", ...targets],
@@ -153,6 +169,20 @@ function runOxlint(config: string, targets: string[]): Diagnostic[] {
   );
   if (run.error) throw new Error(`oxlint failed to run: ${run.error.message}`);
   if (run.signal) throw new Error(`oxlint was killed by ${run.signal}:\n${run.stderr}`);
+  return run;
+}
+
+/** Runs oxlint and returns its raw exit status and stdout (for configs that fail to load). */
+function runOxlintRaw(
+  config: string,
+  targets: string[],
+): { status: number | null; stdout: string } {
+  const { status, stdout } = spawnOxlint(config, targets);
+  return { status, stdout };
+}
+
+function runOxlint(config: string, targets: string[]): Diagnostic[] {
+  const run = spawnOxlint(config, targets);
   if (run.status !== 0 && run.status !== 1) {
     throw new Error(`oxlint exited ${run.status}:\n${run.stderr}`);
   }
@@ -190,18 +220,26 @@ function count(file: string, code: string): number {
   return (byFile.get(file) ?? []).filter((d) => d.code === code && d.severity === "error").length;
 }
 
-test(".oxlintrc.json carries the AD-1 tables verbatim, at error severity, in AD-1 order", () => {
+test(".oxlintrc.json carries the AD-1 and AD-14 rules verbatim, at error severity, in order", () => {
   const config = JSON.parse(readFileSync(path.join(REPO, ".oxlintrc.json"), "utf8")) as {
     jsPlugins?: string[];
     rules: Record<string, unknown>;
   };
   expect(config.jsPlugins).toContain("./tooling/oxlint-plugin-socialist/index.ts");
   expect(config.rules["react/no-danger"]).toBe("error");
-  const rule = config.rules["socialist/boundaries"] as [string, { server: object; web: object }];
-  expect(rule).toEqual(["error", { server: AD_1, web: AD_1_WEB }]);
-  expect(Object.keys(rule[1])).toEqual(["server", "web"]);
+  const rule = config.rules["socialist/boundaries"] as [
+    string,
+    { server: object; web: object; prisma: object; banned: object[] },
+  ];
+  expect(rule).toEqual([
+    "error",
+    { server: AD_1, web: AD_1_WEB, prisma: AD_1_PRISMA, banned: BANNED },
+  ]);
+  expect(Object.keys(rule[1])).toEqual(["server", "web", "prisma", "banned"]);
   expect(Object.keys(rule[1].server)).toEqual(MODULES);
   expect(Object.keys(rule[1].web)).toEqual(LAYERS);
+  expect(Object.keys(rule[1].prisma)).toEqual(Object.keys(AD_1_PRISMA));
+  expect(rule[1].banned.map((b) => Object.keys(b))).toEqual(BANNED.map((b) => Object.keys(b)));
 });
 
 test("every diagnostic of these codes is an error on a known file", () => {
@@ -214,7 +252,7 @@ test("every diagnostic of these codes is an error on a known file", () => {
   for (const d of diagnostics) {
     expect(d.severity, d.message).toBe("error");
     expect(known.has(norm(d.filename)), `${d.filename}: ${d.message}`).toBe(true);
-    if (d.code === BOUNDARIES) expect(d.message).toMatch(/^AD-1: /);
+    if (d.code === BOUNDARIES) expect(d.message).toMatch(/^AD-(?:1|14): /);
   }
 });
 
@@ -350,6 +388,22 @@ describe("messages name the source, the target and the rule", () => {
       "AD-1: src/formNonLiteralRequire.ts (packages/shared) calls require() with a non-literal argument, which cannot be checked; use a string literal.",
     ],
     [
+      () => fixture("services/prismaClient.ts"),
+      'AD-1: services/prismaClient.ts (module services) imports "@prisma/client"; only data, data/system may import the Prisma client.',
+    ],
+    [
+      () => fixture("policy/prismaGeneratedRel.ts"),
+      'AD-1: policy/prismaGeneratedRel.ts (module policy) imports "../data/generated/x"; only data, data/system may import the Prisma client.',
+    ],
+    [
+      () => anyFixture("apps/web/src/features/prismaGeneratedPkg.ts"),
+      'AD-1: features/prismaGeneratedPkg.ts (web layer features) imports "@socialist/server/src/data/generated/x"; only data, data/system may import the Prisma client.',
+    ],
+    [
+      () => fixture("previews/other.ts"),
+      'AD-14: previews/other.ts (module previews) imports "metascraper-title"; metascraper-*, @metascraper/helpers may be imported only in apps/server/src/previews/metascraper.ts.',
+    ],
+    [
       () => anyFixture("apps/web/src/hooks/unmapped.ts"),
       "AD-1: hooks/unmapped.ts is in web layer hooks, which is not in the AD-1 table; add it to the table or move the file.",
     ],
@@ -379,3 +433,155 @@ test("the rule enabled without options reports a config error once per governed 
     expect(d.message).toMatch(/^AD-1: socialist\/boundaries is enabled without options/);
   }
 }, 60_000);
+
+test.each([
+  ["@prisma/*", "@prisma/client", true],
+  ["@prisma/*", "@prisma/client/runtime", true],
+  ["@prisma/*", "@prismax/client", false],
+  ["prisma", "prisma/config", true],
+  ["prisma", "prismax", false],
+  ["metascraper-*", "metascraper-title/x", true],
+  ["metascraper-*", "metascraper", false],
+  ["metascraper-*", "x-metascraper-title", false],
+  ["@metascraper/helpers", "@metascraper/helpers", true],
+  ["@socialist/*", "@socialist/server", false],
+])("matchesPackage(%s, %s) is %s", (pattern, name, expected) => {
+  expect(matchesPackage(pattern, name)).toBe(expected);
+});
+
+describe("the options schema rejects a bad config", () => {
+  const HEADER =
+    "Failed to setup JS plugin options:\nError: Options validation failed for rule 'socialist/boundaries':";
+  type Options = Record<string, unknown> & {
+    server: Record<string, unknown>;
+    web: Record<string, unknown>;
+    prisma: Record<string, unknown>;
+  };
+  const valid = (): Options =>
+    structuredClone({ server: AD_1, web: AD_1_WEB, prisma: AD_1_PRISMA, banned: BANNED });
+  const target = path.join(FIXTURES, "apps/server/src/services/authDir.ts");
+  let n = 0;
+  function lintWith(options: unknown) {
+    const config = path.join(tmp, `bad-config-${n++}.oxlintrc.json`);
+    writeFileSync(
+      config,
+      JSON.stringify({
+        jsPlugins: [path.join(REPO, "tooling", "oxlint-plugin-socialist", "index.ts")],
+        rules: { "socialist/boundaries": ["error", options] },
+      }),
+    );
+    return runOxlintRaw(config, [target]);
+  }
+
+  test("the valid control config loads and exits 0", () => {
+    const { status, stdout } = lintWith(valid());
+    expect(status, stdout).toBe(0);
+    expect(stdout).not.toContain("Options validation failed");
+  }, 60_000);
+
+  const without = (o: Options, key: string): Options => {
+    const { [key]: _omit, ...rest } = o;
+    return rest as Options;
+  };
+  test.each<[string, (o: Options) => unknown, string]>([
+    ["unknown top-level key", (o) => ({ ...o, bogus: 1 }), 'Unexpected property "bogus".'],
+    ["missing prisma", (o) => without(o, "prisma"), "should have required property 'prisma'."],
+    ["missing banned", (o) => without(o, "banned"), "should have required property 'banned'."],
+    [
+      "unknown web layer key",
+      (o) => ({ ...o, web: { ...o.web, hooks: [] } }),
+      'Unexpected property "hooks".',
+    ],
+    [
+      "unknown server module in an allowance",
+      (o) => ({ ...o, server: { ...o.server, policy: ["nope"] } }),
+      'Value "nope" should be equal to one of the allowed values.',
+    ],
+    [
+      "web layer as a server allowance",
+      (o) => ({ ...o, server: { ...o.server, policy: ["ui"] } }),
+      'Value "ui" should be equal to one of the allowed values.',
+    ],
+    [
+      "prisma without allowIn",
+      (o) => ({ ...o, prisma: without(o.prisma as Options, "allowIn") }),
+      "should have required property 'allowIn'.",
+    ],
+    [
+      "empty prisma.packages",
+      (o) => ({ ...o, prisma: { ...o.prisma, packages: [] } }),
+      "Value [] should NOT have fewer than 1 items.",
+    ],
+    [
+      "empty prisma.paths",
+      (o) => ({ ...o, prisma: { ...o.prisma, paths: [] } }),
+      "Value [] should NOT have fewer than 1 items.",
+    ],
+    [
+      "unknown module in prisma.allowIn",
+      (o) => ({ ...o, prisma: { ...o.prisma, allowIn: ["data", "nope"] } }),
+      'Value "nope" should be equal to one of the allowed values.',
+    ],
+    [
+      "unknown key in prisma",
+      (o) => ({ ...o, prisma: { ...o.prisma, bogus: 1 } }),
+      'Unexpected property "bogus".',
+    ],
+    [
+      "banned entry without ad",
+      (o) => ({ ...o, banned: [{ packages: ["x"], allowIn: ["a.ts"] }] }),
+      "should have required property 'ad'.",
+    ],
+    [
+      'banned entry with ad "XYZ"',
+      (o) => ({ ...o, banned: [{ packages: ["x"], allowIn: ["a.ts"], ad: "XYZ" }] }),
+      'Value "XYZ" should match pattern "^AD-[0-9]+$".',
+    ],
+    [
+      "banned entry without packages",
+      (o) => ({ ...o, banned: [{ allowIn: ["a.ts"], ad: "AD-14" }] }),
+      "should have required property 'packages'.",
+    ],
+    [
+      "banned entry with empty packages",
+      (o) => ({ ...o, banned: [{ packages: [], allowIn: ["a.ts"], ad: "AD-14" }] }),
+      "Value [] should NOT have fewer than 1 items.",
+    ],
+    [
+      "prisma path without /**",
+      (o) => ({ ...o, prisma: { ...o.prisma, paths: ["apps/server/src/data/generated"] } }),
+      'Value "apps/server/src/data/generated" should match pattern "^[^*]+/\\*\\*$".',
+    ],
+    [
+      "package pattern with a subpath",
+      (o) => ({ ...o, prisma: { ...o.prisma, packages: ["@prisma/client/runtime"] } }),
+      'Value "@prisma/client/runtime" should match pattern "^(@[^/]+/)?[^/]+$".',
+    ],
+    ["empty banned", (o) => ({ ...o, banned: [] }), "Value [] should NOT have fewer than 1 items."],
+    [
+      "empty banned allowIn",
+      (o) => ({ ...o, banned: [{ packages: ["x"], allowIn: [], ad: "AD-14" }] }),
+      "Value [] should NOT have fewer than 1 items.",
+    ],
+    [
+      "empty prisma.allowIn",
+      (o) => ({ ...o, prisma: { ...o.prisma, allowIn: [] } }),
+      "Value [] should NOT have fewer than 1 items.",
+    ],
+    [
+      "unknown key in a banned entry",
+      (o) => ({ ...o, banned: [{ packages: ["x"], allowIn: ["a.ts"], ad: "AD-14", bogus: 1 }] }),
+      'Unexpected property "bogus".',
+    ],
+  ])(
+    "%s",
+    (_name, mutate, reason) => {
+      const { status, stdout } = lintWith(mutate(valid()));
+      expect(status, stdout).toBe(1);
+      expect(stdout).toContain(HEADER);
+      const errors = stdout.slice(stdout.indexOf("\nErrors:\n"));
+      expect(errors, stdout).toContain(reason);
+    },
+    60_000,
+  );
+});

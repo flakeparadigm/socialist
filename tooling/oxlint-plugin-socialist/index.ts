@@ -1,8 +1,9 @@
 // Local Oxlint JS plugin: `socialist/boundaries` enforces AD-1 (ARCHITECTURE-SPINE.md › AD-1) on
 // every import in the governed trees `apps/server/src`, `apps/web/src` and `packages/shared`:
-// the server module table, the web layer order and the cross-package rules.
+// the server module table, the web layer order, the cross-package rules, the Prisma rule (AD-1)
+// and the banned-package rules (AD-14).
 // The tables live in this rule's options in `.oxlintrc.json`; `tooling/boundaries.test.ts`
-// checks those options against literal copies of AD-1.
+// checks those options against literal copies of AD-1 and of the AD-14 `banned` rule.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,9 +35,24 @@ export type WebLayer = (typeof WEB_LAYERS)[number];
 /** One allowance: a whole module, or only the listed files (paths inside that module). */
 export type Allowance = string | { module: string; files: string[] };
 
+/** Who may import the Prisma client: by package name, or by a path into the generated client. */
+export type PrismaOptions = {
+  /** Package patterns (`*` matches any run of characters other than `/`). */
+  packages: string[];
+  /** Checkout-root-relative path prefixes, each ending `/**`. */
+  paths: string[];
+  /** The server modules that may import the Prisma client. */
+  allowIn: string[];
+};
+
+/** A package ban: the packages may be imported only by the listed checkout-root-relative files. */
+export type BannedOptions = { packages: string[]; allowIn: string[]; ad: string };
+
 export type BoundaryOptions = {
   server: Record<string, Allowance[]>;
   web: Record<string, string[]>;
+  prisma: PrismaOptions;
+  banned: BannedOptions[];
 };
 
 /** A governed tree. */
@@ -166,6 +182,44 @@ export function resolvePackage(from: string, spec: string): string | null {
   return `${loc.checkoutRoot}/${PACKAGE_DIRS[tree]}${m[2] ?? "/"}`;
 }
 
+/**
+ * The package name of a bare specifier (`@scope/name` or `name`, any subpath stripped), or `null`
+ * for a relative, absolute or `file:` specifier.
+ */
+export function packageName(spec: string): string | null {
+  if (spec === "" || spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("file:")) {
+    return null;
+  }
+  const segs = spec.split("/");
+  return spec.startsWith("@") ? segs.slice(0, 2).join("/") : (segs[0] ?? null);
+}
+
+/**
+ * Whether package `name` matches `pattern` as a whole, where `*` matches any run of characters
+ * other than `/`. A subpath on `name` is stripped first, so subpaths of a matched name match too.
+ * `@socialist/*` names are never matched.
+ */
+export function matchesPackage(pattern: string, name: string): boolean {
+  const pkg = packageName(name);
+  if (pkg === null || pkg.startsWith("@socialist/")) return false;
+  const re = new RegExp(
+    `^${pattern
+      .split("*")
+      .map((part) => part.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("[^/]*")}$`,
+  );
+  return re.test(pkg);
+}
+
+/**
+ * Whether a checkout-root-relative path is under a `prefix/**` path pattern, or names the prefix
+ * directory itself (`prefix`, `prefix.ts` or `prefix/index.ts`, as a bare-directory import resolves).
+ */
+function matchesPath(pattern: string, rel: string): boolean {
+  const prefix = pattern.slice(0, -3);
+  return rel === prefix || rel === `${prefix}.ts` || rel.startsWith(`${prefix}/`);
+}
+
 // `.js`, `.ts`, `.tsx`, `.mts`, `.cjs`, `.jsx`, … (a `.d.ts` keeps its name).
 const CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 const OTHER_EXT = /\.[A-Za-z0-9]+$/;
@@ -265,6 +319,17 @@ const allowanceSchema = {
   ],
 };
 
+const packagePatterns = {
+  type: "array",
+  items: { type: "string", pattern: "^(@[^/]+/)?[^/]+$" },
+  minItems: 1,
+} as const;
+const pathPatterns = {
+  type: "array",
+  items: { type: "string", pattern: "^[^*]+/\\*\\*$" },
+  minItems: 1,
+} as const;
+
 const UNIT_NAMES: Record<Tree, string> = { server: "module", web: "web layer", shared: "" };
 
 const boundaries: Rule = {
@@ -291,8 +356,32 @@ const boundaries: Rule = {
             required: [...WEB_LAYERS],
             additionalProperties: false,
           },
+          prisma: {
+            type: "object",
+            properties: {
+              packages: packagePatterns,
+              paths: pathPatterns,
+              allowIn: { type: "array", items: moduleEnum, minItems: 1 },
+            },
+            required: ["packages", "paths", "allowIn"],
+            additionalProperties: false,
+          },
+          banned: {
+            type: "array",
+            minItems: 1,
+            items: {
+              type: "object",
+              properties: {
+                packages: packagePatterns,
+                allowIn: { type: "array", items: { type: "string" }, minItems: 1 },
+                ad: { type: "string", pattern: "^AD-[0-9]+$" },
+              },
+              required: ["packages", "allowIn", "ad"],
+              additionalProperties: false,
+            },
+          },
         },
-        required: ["server", "web"],
+        required: ["server", "web", "prisma", "banned"],
         additionalProperties: false,
       },
     ],
@@ -350,12 +439,48 @@ const boundaries: Rule = {
       });
     }
 
+    const sourceRel = toPosix(context.filename).slice(checkoutRoot.length + 1);
+    const prismaAllowed = tree === "server" && from !== null && table.prisma.allowIn.includes(from);
+
+    function reportPrisma(node: ESTree.Node, spec: string): void {
+      context.report({
+        node,
+        message: `AD-1: ${sourceName} (${sourceLabel}) imports "${spec}"; only ${table.prisma.allowIn.join(", ")} may import the Prisma client.`,
+      });
+    }
+
+    // The bare-specifier checks, in order; the first one that reports ends the check.
+    function checkBare(node: ESTree.Node, spec: string): boolean {
+      const name = packageName(spec);
+      if (name === null) return false;
+      for (const ban of table.banned) {
+        if (!ban.packages.some((p) => matchesPackage(p, name))) continue;
+        if (ban.allowIn.includes(sourceRel)) continue;
+        context.report({
+          node,
+          message: `${ban.ad}: ${sourceName} (${sourceLabel}) imports "${spec}"; ${ban.packages.join(", ")} may be imported only in ${ban.allowIn.join(", ")}.`,
+        });
+        return true;
+      }
+      if (!prismaAllowed && table.prisma.packages.some((p) => matchesPackage(p, name))) {
+        reportPrisma(node, spec);
+        return true;
+      }
+      return false;
+    }
+
     function check(node: ESTree.Node, spec: string): void {
+      if (checkBare(node, spec)) return;
       const target = resolveTarget(context.filename, spec);
       if (target === null) return;
       const place = placeOf(checkoutRoot, target);
       // Outside the checkout root, or in no package.
       if (!place) return;
+      // A path into the generated Prisma client: allowed modules skip the module table.
+      if (table.prisma.paths.some((p) => matchesPath(p, place.rel))) {
+        if (!prismaAllowed) reportPrisma(node, spec);
+        return;
+      }
       // Every governed tree may import `packages/shared`.
       if (place.pkg === "shared") return;
       if (place.pkg !== tree) {
