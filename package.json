@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "oxlint",
+    "lint": "oxlint --ignore-pattern 'tooling/lint-fixtures/**'",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r exec tsc --noEmit -p tsconfig.json",
@@ -11,6 +11,7 @@
     "check": "pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
+    "@oxlint/plugins": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "browserslist": "catalog:",
