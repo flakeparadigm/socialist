@@ -1,0 +1,8 @@
+{
+  "name": "@socialist/server",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}
