@@ -260,7 +260,7 @@ flowchart TD
 - **Prevents:** inconsistent errors, existence leaks, viewer data on shared types, store collisions, and unbounded queries.
 - **Rule:**
   - **Errors.** Every GraphQL error carries exactly one code:
-    - Our errors use `UNAUTHENTICATED`, `NOT_FOUND` or `INTERNAL`. `NOT_FOUND` is byte-identical for missing and forbidden, and malformed or wrong-type IDs behave as missing.
+    - Our errors use `UNAUTHENTICATED`, `NOT_FOUND` or `INTERNAL`. `NOT_FOUND` is byte-identical for missing and forbidden, and malformed or wrong-type IDs behave as missing. Error `extensions` carry only `code`, and the response-level `extensions.viewerId` is the only other extension: no request ID, timestamp or timing.
     - Yoga's own errors are mapped to these by a Yoga plugin.
   - **Mutations.**
     - A mutation takes one `input` and returns `{ <changed nodes, re-read>, userErrors: [UserError!]! }`, where a `UserError` is `{ field, code: UserErrorCode, message }`.

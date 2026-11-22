@@ -736,6 +736,10 @@ So that it opens like an app on my phone (FR-34, AD-10, UX-DR30).
 **Then** it uses `registerType: 'autoUpdate'` and `injectRegister: 'script'`, precaches static assets only, and has `navigateFallbackDenylist` covering `/graphql`, `/api/*`, `/media/*` and `/healthz`, none of which are runtime-cached
 **And** a test shows that after sign-out, reloading offline serves no List or User data.
 
+**Given** behaviour Playwright WebKit can't reproduce (iOS Safari PWA install, `BroadcastChannel`, the link-open `visibilitychange` deferral, the Android share target)
+**When** this story ships
+**Then** `docs/release-checklist.md` exists with a manual real-device checklist: on iOS Safari, install the PWA, sign in and add an Item; on Android Chrome, install and share a link into the Add Item modal (once Epic 9 ships). Each release records the date, devices and result (TEA R-021, P2-022).
+
 ### Story 1.15: `safeFetch` and the SSRF standing suite
 
 As the builder,
@@ -1174,7 +1178,8 @@ So that dead links say nothing about who invited me (FR-3, NFR-2, AD-9, AD-11).
 
 **Given** repeated `inviteIsValid` calls from one client IP
 **When** they exceed the limit
-**Then** further calls are throttled per `clientIp` (AD-11).
+**Then** further calls are throttled per `clientIp` (AD-11)
+**And** the attempt count and window are recorded as numbers in the story and asserted by the throttle test.
 
 **Given** `/sign-up/$inviteId`
 **When** `inviteIsValid` is `false`
@@ -1592,7 +1597,8 @@ So that I control my own credentials (FR-5, NFR-4, AD-11).
 
 **Given** repeated `verifyPassword` failures from one viewer and IP
 **When** the limit trips
-**Then** further attempts are throttled (AD-11).
+**Then** further attempts are throttled (AD-11)
+**And** the attempt count and window are recorded as numbers in the story and asserted by the throttle test.
 
 **Given** the logs
 **When** a password change runs
@@ -2151,7 +2157,7 @@ So that adding takes a paste and a tap (FR-23, AD-10, AD-11, AD-14, UX-DR26).
 **Given** the SDL
 **When** this story adds `resolveLinkPreview(input: { url }): { title, imageUrl }`
 **Then** it never returns an error. It returns `null` for failures, and whether the result was cached, fetched, failed or rate-limited, it doesn't answer before 1s from the start of the request
-**And** it is rate-limited per viewer and IP, and a returned `imageUrl` grants this session access to that image for one hour (Story 8.3)
+**And** it is rate-limited per viewer and IP, with the request count and window recorded as numbers in the story and asserted by a test, and a returned `imageUrl` grants this session access to that image for one hour (Story 8.3)
 **And** the 1s floor is a parameter of the service (default 1000 ms), so DB-free tests can shorten it, and one test asserts the real 1s floor (TEA TC-6).
 
 **Given** the Add Item modal with an empty Title
