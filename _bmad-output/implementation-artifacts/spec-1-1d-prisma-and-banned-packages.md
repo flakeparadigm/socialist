@@ -113,6 +113,8 @@ context:
 - 27 new fixtures (all under `tooling/lint-fixtures`), a `matchesPackage` table, 16 bad-config cases plus the control config, and 4 new full-text messages. The "every diagnostic" test now accepts `AD-1:` or `AD-14:`.
 - Verified: `pnpm check` exits 0 (335 tests). Mutations: the manual `data/system` check fails 5 tests; changing `ad` in the config fails 3; dropping `minItems` fails 3; removing the path check's early return fails 6.
 
+- Post-push CI fix (first `ubuntu-slim` run): `pnpm check` panicked in oxlint at `oxc_allocator/src/pool/fixed_size.rs:112` (`FixedSizeAllocator::try_new(..).unwrap()`). With JS plugins loaded, oxlint 1.94 pre-creates one 4 GiB fixed-size allocator per thread and assumes virtual-memory overcommit, which the `ubuntu-slim` container refuses. Fix: `--threads=1` in the `lint` script and the test harness's oxlint spawn, plus a CI step that prints `nproc`, `ulimit -v`, overcommit settings and cgroup memory, so the next run shows the limits. Fallback if a single 4 GiB reservation still fails: revert `runs-on` to `ubuntu-latest`.
+
 ## Spec Change Log
 
 ## Review Triage Log

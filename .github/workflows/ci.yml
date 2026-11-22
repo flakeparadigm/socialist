@@ -23,6 +23,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner limits (oxlint JS-plugin allocator diagnostics)
+        run: |
+          nproc
+          ulimit -v
+          cat /proc/sys/vm/overcommit_memory /proc/sys/vm/overcommit_ratio
+          grep -E 'MemTotal|SwapTotal|CommitLimit|Committed_AS' /proc/meminfo
+          cat /sys/fs/cgroup/memory.max 2>/dev/null || true
       - run: pnpm check
       - name: Upload coverage summary
         if: always()
