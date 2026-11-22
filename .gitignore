@@ -143,3 +143,6 @@ public/
 _bmad/
 .claude/skills/bmad-*
 .cc-writes/
+_bmad-output/**/.working
+_bmad-output/**/reconcile-*.md
+_bmad-output/**/review-*.md

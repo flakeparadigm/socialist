@@ -2,7 +2,7 @@
 title: "PRD: Socialist"
 status: final
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-11-22
 ---
 
 # PRD: Socialist
@@ -42,9 +42,9 @@ It exists because friends send links across many chat apps, and those links vani
     4. She taps save. The form shows a loading state until the save completes.
     5. A success message appears and she is taken to Bob's List.
     6. Later, Bob opens Socialist and sees a new Unread Item on his List. He opens the List and sees the post's preview image, which is the whole joke.
-    7. He marks the Item Read without following the link, then adds a 😂 reaction.
+    7. He marks the Item Read without following the link, then adds a 😹 reaction.
   - **Climax:** Alice sends the link in a few taps without leaving her phone's share menu, and Bob gets the joke in the List with no digging through chats.
-  - **Resolution:** The Item sits in Bob's List as Read with Bob's 😂 reaction; Alice's view of Bob's List shows her Item.
+  - **Resolution:** The Item sits in Bob's List as Read with Bob's 😹 reaction; Alice's view of Bob's List shows her Item.
   - **Edge case:** if no title can be found for the link, the title field stays empty and Alice types one before she can save.
 
 - **UJ-2. Alice sends Bob a funny post from her iPhone.**
@@ -64,7 +64,7 @@ It exists because friends send links across many chat apps, and those links vani
 
 - **User** — A person with an account.
 - **Admin** — A User whose account carries the admin flag, granting access to system-level controls (invite links, user list). In v1 this is only the app's builder.
-- **Friends** — Two Users who have agreed to share with each other. Friendship is mutual and is required before either User can give the other access to a List or see the other's Items.
+- **Friends** — Two Users who have agreed to share with each other. Friendship is mutual and is required before either User can give the other access to a List. On a shared-open List, every User with access sees every Item, whether or not they are Friends with its author.
 - **Friend request** — A request from one User to another to become Friends. Takes effect only when the recipient accepts.
 - **Invite link** — A one-time-use, time-limited link that lets one person create an account. The only way to create an account in v1.
 - **List** — A container of Items. Has one Owner, a Name, and a Visibility setting.
@@ -74,8 +74,8 @@ It exists because friends send links across many chat apps, and those links vani
 - **Visibility** — A List-level setting that decides which Users other than the Owner can see and interact with the List: **private** (no one else), **shared-limited** (listed Users see only their own Items), or **shared-open** (listed Users see all Items). Both shared levels carry an access list of Users, chosen only from the Owner's Friends.
 - **Access list** — The Users, chosen from the Owner's Friends, who have access to a shared List. Empty for a private List.
 - **Read status** — Per-Item flag for the Owner: Read (viewed) or Unread (new). Helps the Owner tell new Items from seen ones.
-- **Done status** — Per-Item flag for the Owner: Done (completed any action the Item implies) or not done.
-- **Archived** — Per-Item state for the Owner that hides the Item from the List's default view while keeping it findable in the archive view.
+- **Done status** — Per-Item flag set by the Owner: Done (completed any action the Item implies) or not done. Anyone who can see the Item can see it; only the Owner can change it.
+- **Archived** — Per-Item state for the Owner that hides the Item from the List's default view while keeping it findable in the archive view. Only the Owner ever sees Archived Items.
 - **Reaction** — One emoji a User leaves on an Item they can see.
 
 ## 4. Features
@@ -134,7 +134,7 @@ A User can change their username, password and email at any time.
 - After a username change, the profile URL of the old username returns a 404 (accepted limitation).
 
 #### FR-6: Admin views users and resets passwords
-The Admin can see all Users, with these stats for each: total Items created, Items created in the last 30 days, and total Lists owned. The Admin can reset any User's password to a randomly generated value, shown once to the Admin to pass on to that User.
+The Admin can see all Users, with these stats for each: total Items created, Items created in the last 30 days, and total Lists owned. The stats count current data, so Items or Lists that have since been deleted no longer count. The Admin can reset any User's password to a randomly generated value, shown once to the Admin to pass on to that User.
 
 **Out of Scope:** self-service password reset, email-based reset.
 
@@ -211,7 +211,7 @@ The Owner can delete a List after confirming.
 - Deleting removes every Item on the List, whatever its Read, Done or Archived status, for everyone.
 
 #### FR-17: Lists index
-A User can open a lists index, a table of every List they own or have access to. Selecting a row opens the List.
+A User can open a lists index, a list of every List they own or have access to. The List name opens it.
 
 **Consequences (testable):**
 - Every row shows the List name and its Owner.
@@ -230,9 +230,9 @@ The Owner can open a permissions control on a List, choose private, shared-limit
 A User can open a List they own or have access to and see the Items their access allows.
 
 **Consequences (testable):**
-- The Owner sees all Items.
+- The Owner sees all unarchived Items (the archive view is in FR-29).
 - With shared-limited, each User on the access list sees only the Items they added themselves.
-- With shared-open, each User on the access list sees all Items.
+- With shared-open, each User on the access list sees all unarchived Items (FR-29).
 - A User with no access to a List gets the same response as for a List that does not exist.
 
 ### 4.4 Items
@@ -280,18 +280,18 @@ When a User enters an `http:` or `https:` link and leaves the title empty, the s
 - If no title can be found, the field stays empty and the User must type one. Realizes UJ-1.
 
 #### FR-24: Edit an Item
-The User who added an Item can change its title and link.
+The User who added an Item can change its title and link, except while it is archived (FR-29).
 
 **Consequences (testable):**
 - Changing the link refreshes the preview.
 - Nobody else, including the List's Owner, can edit the Item.
 
 #### FR-25: Delete an Item
-The User who added an Item, or the Owner of its List, can delete it.
+The User who added an Item, or the Owner of its List, can delete it. While it is archived, only the Owner can (FR-29).
 
 ### 4.5 Item States and Reactions
 
-**Description:** The Owner of a List keeps track of what they have looked at, finished and put away. These states are private to the Owner: Contributors never see them. They are independent of each other: an Item can be any combination of Read or Unread, Done or not done, Archived or not. Anyone who can see an Item can react to it with a small set of emojis.
+**Description:** The Owner of a List keeps track of what they have looked at, finished and put away. Read is private to the Owner: Contributors never see it. Archived Items are hidden from everyone but the Owner, who sees them only in the archive view. Done is visible to anyone who can see the Item, but only the Owner can change it. The states are mostly independent: an Item can be any combination of Read or Unread, Done or not done, Archived or not. The one link: marking an Item Done also marks it Read. Anyone who can see an Item can react to it with a small set of emojis.
 
 **Functional Requirements:**
 
@@ -300,13 +300,18 @@ The Owner sees an Unread indicator on every Unread Item in a List.
 
 **Consequences (testable):**
 - An Item added by a Contributor starts Unread; an Item added by the Owner starts Read.
-- The Owner marks an Item Read by selecting its Unread indicator or by following its link.
-- A text-only Item can be marked Read only through the indicator or the Item menu.
+- The Owner marks an Item Read by selecting its Unread indicator, by following its link, by marking it Done (FR-27), or from the Item menu (FR-28).
+- A text-only Item can be marked Read only through the indicator, the Item menu, or by marking it Done.
 - Contributors never see Read status or the Unread indicator.
+- The server returns Read status as null to anyone but the Owner, so nothing a Contributor sees (Item order, the lists-index name, unread count or row order) can reveal it (NFR-8).
 - Editing an Item never changes its Read, Done or Archived state.
 
 #### FR-27: Mark Done
 The Owner can toggle an Item between Done and not done with a check control on the Item.
+
+**Consequences (testable):**
+- Marking an Unread Item Done also marks it Read. Marking an Item not done leaves its Read status unchanged.
+- Contributors see the same Done control in its current state but cannot change it; the server rejects a Done change from anyone but the Owner (NFR-1).
 
 #### FR-28: Item menu: mark Read or Unread, archive, unarchive
 The Owner has an Item menu with these options: mark Read (when the Item is Unread), mark Unread (when the Item is Read), archive (when it is not archived) and unarchive (when it is archived).
@@ -317,6 +322,8 @@ The Owner's default view of a List hides Archived Items. An archived items butto
 **Consequences (testable):**
 - Archiving does not change Read or Done status.
 - An Archived Item that is Unread still counts toward the Unread count in the lists index. Better handling can come later if needed.
+- Contributors never see Archived Items: they are hidden from the List for everyone but the Owner, and only the Owner can open the archive view. Anyone else gets the not-found response (NFR-2).
+- While an Item is archived, only the Owner can see or act on it, and nobody can edit it, the Owner included, until it is unarchived (FR-24). An author who isn't the Owner can't see or delete it (FR-25).
 
 #### FR-30: React to an Item
 Any User who can see an Item can add a reaction to it from a fixed set of emojis, and can remove their own reaction.
@@ -344,7 +351,7 @@ The Add Item form pre-selects a List from the current context.
 
 **Consequences (testable):**
 - If the User is viewing a List they can add to, that List is pre-selected.
-- Otherwise the List the User last added to and still has access to is pre-selected. If there is none, no List is pre-selected.
+- Otherwise the List the User last added to and still has access to is pre-selected. If there is none, no List is pre-selected. After adding to several Lists at once, the first List selected counts as the one last added to.
 - The User can still change the selection, including selecting several Lists.
 - If the User has no List to add to, the form shows a "no lists available" message.
 
@@ -363,13 +370,13 @@ When a User's Item is saved successfully, any view on screen that should show it
 The app is an installable PWA, so a User can add it to their phone's home screen.
 
 #### FR-35: Share target
-The PWA declares itself a share target that accepts a title and a URL, on the platforms that support it (currently Chrome on Android).
+The PWA declares itself a share target that accepts a title, text and URL, on the platforms that support it (currently Chrome on Android).
 
 **Consequences (testable):**
 - Sharing a link to Socialist from the phone's share menu opens the Add Item form with the title and link filled in, and the List pre-selected per FR-32.
 - If the User is not signed in, they sign in first and then land on the filled-in form.
 - Platforms without share target support are unaffected: adding an Item works in the app as usual.
-- The shared URL field is used for the link. If it is empty, the shared text is used for the link instead, but only when it is a valid link under FR-21.
+- The link is the first http or https URL in the shared URL field or, if there is none, in the shared text. Text left over goes into the Title when the shared title is empty. With no URL anywhere, the link stays empty and the shared text goes into the Title. (Clarified with the UX spec: many Android apps put the URL inside the text and leave the URL field empty.)
 
 #### FR-36: Supported browsers
 The app is usable, with every feature in this PRD working, in the current and previous major versions of Safari (iOS, macOS), Chrome (Android, desktop) and Firefox (Android, desktop). Share-menu submission is the one exception, available only where FR-35 says.
@@ -399,13 +406,16 @@ These apply to the whole system. Friends' data security is the builder's top pri
 ### 5.1 Security and Privacy
 
 - **NFR-1: Access control is enforced on the server.** Every read and write of a List, Item, reaction or profile is checked against the signed-in User's access on the server, never only hidden in the interface. A User never sees a List whose Owner is not them or their Friend (FR-12, FR-19).
-- **NFR-2: One response for "not found" and "not allowed".** Unknown or inaccessible Lists, Items, reactions, Friend requests and Invite links give the same response, so nothing reveals what exists (FR-3, FR-19). Profiles are the accepted exception: a signed-in User can tell whether a username exists, which is normal for profile URLs and reveals only a username (FR-7).
+- **NFR-2: One response for "not found" and "not allowed".** Unknown or inaccessible Lists, Items, reactions, Friend requests and Invite links give the same response, so nothing reveals what exists (FR-3, FR-19). The accepted exceptions:
+  - Profiles: a signed-in User can tell whether a username exists, which is normal for profile URLs and reveals only a username (FR-7).
+  - Sign-up: someone holding a valid Invite link can tell that a username or email is already taken (FR-3).
+  - Email change: a User can tell that an email is already in use by another account (FR-5).
 - **NFR-3: Sign-in protection.** Repeated failed sign-ins are slowed or blocked by the app itself, not left to the reverse proxy (FR-4).
 - **NFR-4: Passwords are stored safely.** Passwords are stored only as salted hashes made with a slow password-hashing algorithm, and never appear in logs. The one exception is an Admin-reset password, shown once to the Admin (FR-6).
 - **NFR-5: Encrypted connections only.** The app is served over HTTPS and sends standard security headers.
 - **NFR-6: User content cannot run code.** Titles, usernames, List names, and anything taken from a linked page are treated as untrusted text and can never execute in another User's browser (FR-21, FR-22).
 - **NFR-7: Outbound fetches are contained.** Preview fetching cannot reach private networks (FR-22), and has time and size limits.
-- **NFR-8: Private by default.** New Lists are private. Email addresses are visible only to the User and the Admin. Read, Done and Archived states are visible only to the Owner. There are no third-party analytics or trackers.
+- **NFR-8: Private by default.** New Lists are private. Email addresses are visible only to the User and the Admin. Read status and Archived Items are visible only to the Owner, and the server returns Read status as null to anyone else (FR-26, FR-29); Done is visible to anyone who can see the Item, and only the Owner can change it. There are no third-party analytics or trackers.
 - **NFR-9: Sessions.** A User is signed out after 30 days of inactivity. Any page load or request to the server keeps the session alive, so a regular User stays signed in indefinitely and is not asked for a password each time they add an Item. A User can sign out at any time.
 
 ### 5.2 Capacity and Operations

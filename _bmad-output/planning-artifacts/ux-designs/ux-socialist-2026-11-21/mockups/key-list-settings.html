@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SociaList - key screen: List settings + delete dialog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Key screen: List settings modal + Delete list confirmation dialog =====
+   Governing spine sections (the spines win over this mock):
+   - EXPERIENCE.md › Information Architecture (List settings modal row; ⋮ and avatar menus by role: List page header ⋮ = Archived items · List settings · Delete)
+   - EXPERIENCE.md › Component Patterns (List settings modal; Delete confirmation dialog; Page header; Item card)
+   - EXPERIENCE.md › Voice and Tone (delete example "Delete 'Alice's party'? All its Items will be removed for everyone." + "Delete list"; plain tone for deletes)
+   - EXPERIENCE.md › State Patterns (Mutation in flight: optimistic Save, no loading button; Form validation)
+   - EXPERIENCE.md › Responsive & Platform (< sm: modals and confirmation dialogs full-screen; ≥ sm: centred)
+   - EXPERIENCE.md › Accessibility Floor (destructive dialogs focus Cancel first; focus ring; Visibility accessible names)
+   - EXPERIENCE.md › Key Flows UJ-5 (Shared-open with Carol and Dana; edge: switching to Private) and UJ-10 (delete, Cancel has focus)
+   - DESIGN.md › Components (Inputs, Radio via Mantine theme, MultiSelect pills, Confirmation dialog, Buttons incl. button-danger, ⋮ menu, Focus ring, Page header, Visibility icon)
+   - DESIGN.md › Colors (role table, Hover and disabled: disabled = 50% opacity) and the Contrast table
+   - DESIGN.md › Brand & Style › Icons (x, eye-slash, mailbox, users-three, dots-three-vertical, list, users, lock, plus, check)
+   Tokens (light / dark): surface #FFFFFF / #3A1A20, page #FBE6DF / #2A1015, text #481D24 / #FBEDE6, dimmed #7A565C / #CDAFAF,
+   input bg #FFFFFF / dark-6 #45222A, input border #7A565C / #CDAFAF, pill #FBE6DF / #5A2E36, link #255F85 / #8CC0E6,
+   primary orange-5 #E9724C + bordeaux label, outline = ink border, danger #C5283D + #FFFFFF / #F27A88 + #2A1015, focus ring #481D24 / #FBEDE6.
+   New pairs computed for this mock (WCAG 2.x):
+   - Checked radio fill orange-5 vs card: light 3.01 (UI, ≥3), dark 5.17. Inner dot bordeaux on orange-5: 4.72.
+   - Unchecked radio border = input border (6.34 / 7.67, already in the table).
+   - Link "Go to Friends" on card: 6.88 / 8.01 (table). Warning text ink on card: 14.22 / 13.61 (table).
+   - Dark input text on dark-6: 12.12; dimmed explanation on dark card 7.67; pill text 9.77 (table).
+   - Mantine default modal overlay (#000 at 60%) dims the page behind the desktop modal; decorative, no ratio required.
+*/
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif,"Apple Color Emoji","Segoe UI Emoji";background:#ECECEC;color:#222;padding:24px}
+.doc-h{font-size:22px;font-weight:900;margin:0 0 4px}
+.doc-p{margin:0 0 18px;max-width:1000px;line-height:1.5;color:#333;font-size:14px}
+section.sec{background:#fff;border-radius:14px;padding:18px 20px 24px;margin:0 0 24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+section.sec>h2{margin:0 0 4px;font-size:18px;font-weight:800}
+section.sec>p{margin:0 0 14px;color:#444;font-size:14px;line-height:1.45;max-width:1000px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.lab{font-size:12px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.4px;margin:0 0 6px}
+
+/* ---------- tokens ---------- */
+.light{--body:#FBE6DF;--surface:#FFFFFF;--border:#F0D5C8;--text:#481D24;--dimmed:#7A565C;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--unread:#FFC857;--dotring:#481D24;--wash:#FFD2BC;--stripe:#B45638;--uborder:#F3B39E;--done:#8A6A70;--ondone:#FFFFFF;--cbb:#7A565C;--cbbg:#FFFFFF;--focus:#481D24;--link:#255F85;--danger:#C5283D;--ondanger:#FFFFFF;--rxb:#8A6A70;--inbg:#FFFFFF;--inbd:#7A565C;--pill:#FBE6DF;--hover:#481D2414;--shadow:0 1px 2px rgba(72,29,36,.10),0 2px 8px rgba(72,29,36,.07);--chrome:#E4E0DE;--chromet:#555}
+.dark{--body:#2A1015;--surface:#3A1A20;--border:#5A2E36;--text:#FBEDE6;--dimmed:#CDAFAF;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--unread:#FFC857;--dotring:#481D24;--wash:#5C2A20;--stripe:#EE9477;--uborder:#7A3A2A;--done:#A88C8F;--ondone:#2A1015;--cbb:#CDAFAF;--cbbg:#3A1A20;--focus:#FBEDE6;--link:#8CC0E6;--danger:#F27A88;--ondanger:#2A1015;--rxb:#A88C8F;--inbg:#45222A;--inbd:#CDAFAF;--pill:#5A2E36;--hover:#FBEDE614;--shadow:0 1px 2px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.30);--chrome:#2B2B2B;--chromet:#bbb}
+
+/* ---------- icons ---------- */
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+svg.i.b{stroke-width:24}
+svg.i.f{fill:currentColor;stroke:none}
+
+/* ---------- frames ---------- */
+.frame{background:var(--body);color:var(--text);font-size:14px;line-height:1.4;position:relative;overflow:hidden;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.phone{width:387px;height:720px;border:6px solid #111;border-radius:22px}
+.desk{width:1024px;height:700px;border:1px solid #9a9a9a;border-radius:8px}
+.chrome{height:30px;background:var(--chrome);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px;color:var(--chromet)}
+.chrome i.d{width:11px;height:11px;border-radius:50%;background:#c9c9c9;display:inline-block}
+.chrome .url{margin-left:14px;background:rgba(127,127,127,.18);border-radius:4px;padding:2px 10px;flex:1;max-width:420px}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+
+/* ---------- top bar (desktop) ---------- */
+.bar{display:flex;align-items:center;gap:4px;background:var(--bar);padding:0 16px;height:60px}
+.wm{font-size:22px;font-weight:900;color:var(--wm);letter-spacing:-.4px;padding-right:16px;margin:0 6px 0 4px;border-right:1px solid rgba(72,29,36,.35);white-space:nowrap}
+.nv{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:4px;color:var(--wm);text-decoration:none;font-weight:700;font-size:14px}
+.nv svg.i{width:18px;height:18px}
+.nv.on{box-shadow:inset 0 -3px 0 var(--wm)}
+.sp{flex:1}
+.add{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:4px;background:var(--addbg);color:var(--addtext);font-weight:700;font-size:14px;border:0}
+.add svg.i{width:16px;height:16px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--addbg);color:var(--addtext);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-left:6px;flex:none}
+
+/* ---------- List page (desktop, behind the modal) ---------- */
+.main{max-width:720px;margin:0 auto;padding:20px 0}
+.hd{display:flex;align-items:flex-start;gap:4px;padding:6px 4px 10px 0}
+.grow{flex:1;min-width:0}
+.h{font-size:22px;font-weight:900;letter-spacing:-.2px;line-height:1.25}
+.by{font-size:14px;color:var(--dimmed)}
+.ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--dimmed);background:none;border:0;padding:0;flex:none}
+.ib svg.i{width:18px;height:18px}
+.ib.open{background:var(--hover)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);margin-bottom:8px}
+.item{display:flex;gap:2px;padding:4px 4px 8px 6px}
+.item.unr{background:var(--wash);border-color:var(--uborder);border-left:4px solid var(--stripe);padding-left:3px}
+.cbw{width:32px;height:32px;margin-top:2px;display:flex;align-items:center;justify-content:center;flex:none}
+.cb{width:20px;height:20px;border:2px solid var(--cbb);border-radius:4px;background:var(--cbbg);display:flex;align-items:center;justify-content:center}
+.cb.on{background:var(--done);border-color:var(--done);color:var(--ondone)}
+.cb svg.i{width:13px;height:13px}
+.it{flex:1;min-width:0;padding-top:6px}
+.tl{display:flex;align-items:flex-start;min-height:24px}
+.dotb{width:28px;height:28px;margin:-2px 0 -4px -8px;display:flex;align-items:center;justify-content:center;flex:none}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--unread);box-shadow:0 0 0 1.5px var(--dotring)}
+.ttl{font-weight:700;font-size:16px;line-height:1.35}
+.done .ttl{text-decoration:line-through;color:var(--dimmed);font-weight:400}
+.meta{color:var(--dimmed);font-size:12px;margin-top:2px}
+.ulink{color:var(--text);font-weight:600;text-decoration:none}
+.rx{display:flex;gap:6px;margin-top:6px}
+.r{height:28px;display:inline-flex;align-items:center;gap:1px;padding:0 7px;border:1px dashed var(--rxb);border-radius:4px;color:var(--dimmed);background:transparent}
+.r svg.i{width:16px;height:16px}.r svg.i.pl{width:10px;height:10px}
+
+/* ---------- overlay + modal ---------- */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.modal{background:var(--surface);color:var(--text);border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.desk .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;margin-top:15px}
+.phone .modal{position:absolute;inset:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+.mh{display:flex;align-items:center;gap:8px;padding:16px 12px 8px 20px}
+.desk .mh{padding:16px 12px 6px 20px}
+.mt{font-size:18px;font-weight:800;line-height:1.35;flex:1;min-width:0}
+.mh .ib{color:var(--dimmed)}
+.phone .mh .ib{width:40px;height:40px}
+.phone .mh .ib svg.i{width:20px;height:20px}
+.mb{padding:8px 20px 20px}
+.phone .mb{padding:8px 16px 20px}
+
+/* fields */
+.fld{margin-bottom:18px}
+.flab{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.inp{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:36px;padding:4px 10px;background:var(--inbg);border:1px solid var(--inbd);border-radius:4px;font-size:14px;color:var(--text)}
+.inp.ms{padding:4px 6px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 10px;background:var(--pill);color:var(--text);border-radius:4px;font-size:14px;font-weight:700}
+.pill .px{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.pill .px svg.i{width:12px;height:12px;stroke-width:24}
+.disabled{opacity:.5}
+.note{font-size:14px;margin-top:6px;color:var(--text)}
+.note a{color:var(--link);text-decoration:underline;text-underline-offset:2px;font-weight:700}
+
+/* radio group */
+.rg{border:0;margin:0 0 18px;padding:0}
+.rg legend{padding:0;font-size:14px;font-weight:700;margin-bottom:6px}
+.ro{display:flex;align-items:flex-start;gap:10px;padding:6px 0}
+.rdot{width:20px;height:20px;border-radius:50%;border:1px solid var(--inbd);background:var(--cbbg);flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.rdot.on{background:#E9724C;border-color:#E9724C}
+.rdot.on::after{content:"";width:8px;height:8px;border-radius:50%;background:#481D24}
+.rtx{flex:1;min-width:0}
+.rl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;line-height:22px}
+.rl svg.i{width:18px;height:18px;color:var(--dimmed)}
+.rd{font-size:14px;color:var(--dimmed);line-height:1.35}
+.warn{font-size:14px;line-height:1.4;color:var(--text);margin:-6px 0 18px 30px}
+.warn b{font-weight:800}
+
+/* buttons */
+.acts{display:flex;justify-content:flex-end;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 18px;border-radius:4px;font-weight:700;font-size:14px;line-height:1;border:1px solid transparent}
+.phone .btn{height:40px}
+.btn.pri{background:#E9724C;color:#481D24}
+.btn.out{background:transparent;color:var(--text);border-color:var(--text)}
+.btn.dng{background:var(--danger);color:var(--ondanger)}
+.btn.focus{outline:2px solid var(--focus);outline-offset:2px}
+.phone .spacer{flex:1}
+
+/* confirm dialog */
+.cbody{font-size:14px;line-height:1.45;margin:0 0 20px}
+.cbody p{margin:0 0 4px}
+
+/* ⋮ menu inset */
+.inset{width:340px;height:230px;border:1px solid #9a9a9a;border-radius:8px}
+.inset .hd{padding:14px 12px 10px 16px}
+.menu{position:absolute;right:12px;top:52px;width:180px;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 14px rgba(72,29,36,.16);padding:4px}
+.mi{display:block;padding:8px 10px;border-radius:4px;font-size:14px;color:var(--text)}
+.mi.dng{color:var(--danger)}
+.mdiv{height:1px;background:var(--border);margin:4px 0}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 256 256"><path d="M200 56 56 200M56 56l144 144"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 256 256"><circle cx="128" cy="60" r="16" class="dt"/><circle cx="128" cy="128" r="16"/><circle cx="128" cy="196" r="16"/></symbol>
+  <symbol id="i-list" viewBox="0 0 256 256"><path d="M128 128h88M128 64h88M128 192h88M40 64l16 16 32-32M40 128l16 16 32-32M40 192l16 16 32-32"/></symbol>
+  <symbol id="i-users" viewBox="0 0 256 256"><circle cx="88" cy="108" r="44"/><path d="M20 200a80 80 0 0 1 136 0M164 66a44 44 0 1 1 0 84M176 168a80 80 0 0 1 60 32"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 256 256"><rect x="40" y="96" width="176" height="120" rx="8"/><path d="M88 96V64a40 40 0 0 1 80 0v32"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 256 256"><path d="M40 128h176M128 40v176"/></symbol>
+  <symbol id="i-check" viewBox="0 0 256 256"><path d="M40 144l56 56L216 80"/></symbol>
+  <symbol id="i-eyeslash" viewBox="0 0 256 256"><path d="M48 40l160 176"/><path d="M154 156a40 40 0 0 1-52-56M74 70C34 92 16 128 16 128s32 72 112 72a118 118 0 0 0 54-13M210 168c20-18 30-40 30-40s-32-72-112-72a124 124 0 0 0-20 1.6"/></symbol>
+  <symbol id="i-mailbox" viewBox="0 0 256 256"><path d="M72 72a48 48 0 0 1 48 48v80H32a8 8 0 0 1-8-8v-72a48 48 0 0 1 48-48h112a48 48 0 0 1 48 48v72a8 8 0 0 1-8 8H120"/><path d="M152 72V32h32M56 128h32"/></symbol>
+  <symbol id="i-usersthree" viewBox="0 0 256 256"><circle cx="128" cy="132" r="36"/><path d="M68 208a68 68 0 0 1 120 0"/><circle cx="60" cy="84" r="26"/><circle cx="196" cy="84" r="26"/><path d="M16 152a52 52 0 0 1 72-28M240 152a52 52 0 0 0-72-28"/></symbol>
+  <symbol id="i-smiley" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"/><path d="M84 152a52 52 0 0 0 88 0"/><circle cx="96" cy="108" r="6"/><circle cx="160" cy="108" r="6"/></symbol>
+</svg>
+
+<h1 class="doc-h">SociaList key screen: List settings and the Delete list dialog</h1>
+<p class="doc-p">Bob is the Owner of "Alice's party". The List settings modal (List ⋮ → List settings) holds Name, Visibility and the access list. Phone (&lt; sm) shows the modal and the confirmation dialog full-screen; desktop (≥ sm) centres them over the dimmed page. Save is optimistic (no loading button) and shows the S9 toast "List settings saved 👍" (not shown).</p>
+
+<!-- ============ 1. List settings, phone, light + dark ============ -->
+<section class="sec">
+<h2>1 · List settings modal, phone 375, full-screen</h2>
+<p>"Alice's party" after UJ-5: Shared-open is selected, Carol and Dana are on the access list as MultiSelect pills. Each Visibility option has its icon (eye-slash, mailbox, users-three) and a one-line explanation.</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Light</p>
+<div class="frame phone light"><div class="modal" role="dialog" aria-labelledby="t1l">
+  <div class="mh"><div class="mt" id="t1l">List settings</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="fld"><label class="flab">Name</label><div class="inp">Alice's party</div></div>
+    <fieldset class="rg"><legend>Visibility</legend>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-eyeslash"/></svg>Private</div><div class="rd">Only you can see it.</div></div></div>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-mailbox"/></svg>Shared-limited</div><div class="rd">Friends see only their own items.</div></div></div>
+      <div class="ro"><span class="rdot on"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-usersthree"/></svg>Shared-open</div><div class="rd">Friends see all items.</div></div></div>
+    </fieldset>
+    <div class="fld"><label class="flab">Access list</label><div class="inp ms"><span class="pill">Carol<span class="px" aria-label="Remove Carol"><svg class="i"><use href="#i-x"/></svg></span></span><span class="pill">Dana<span class="px" aria-label="Remove Dana"><svg class="i"><use href="#i-x"/></svg></span></span></div></div>
+    <div class="acts"><button class="btn pri">Save</button></div>
+  </div>
+</div></div></div>
+
+<div><p class="lab">Phone 375 · Dark</p>
+<div class="frame phone dark"><div class="modal" role="dialog" aria-labelledby="t1d">
+  <div class="mh"><div class="mt" id="t1d">List settings</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="fld"><label class="flab">Name</label><div class="inp">Alice's party</div></div>
+    <fieldset class="rg"><legend>Visibility</legend>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-eyeslash"/></svg>Private</div><div class="rd">Only you can see it.</div></div></div>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-mailbox"/></svg>Shared-limited</div><div class="rd">Friends see only their own items.</div></div></div>
+      <div class="ro"><span class="rdot on"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-usersthree"/></svg>Shared-open</div><div class="rd">Friends see all items.</div></div></div>
+    </fieldset>
+    <div class="fld"><label class="flab">Access list</label><div class="inp ms"><span class="pill">Carol<span class="px" aria-label="Remove Carol"><svg class="i"><use href="#i-x"/></svg></span></span><span class="pill">Dana<span class="px" aria-label="Remove Dana"><svg class="i"><use href="#i-x"/></svg></span></span></div></div>
+    <div class="acts"><button class="btn pri">Save</button></div>
+  </div>
+</div></div></div>
+</div>
+</section>
+
+<!-- ============ 2. Switching to Private ============ -->
+<!-- ============ 3. No Friends yet ============ -->
+<section class="sec">
+<h2>2 · Switching to Private &nbsp;·&nbsp; 3 · No Friends yet (phone 375, light)</h2>
+<p>Left: Bob picks Private before saving. The access field hides and an inline warning says the access list will be cleared (FR-18). Right: the same modal for an Owner with no Friends who picks a shared level. The access field is disabled (50% opacity) with the inline note and a link to Friends.</p>
+<div class="row">
+<div><p class="lab">2 · Phone 375 · Light · Private picked, not saved</p>
+<div class="frame phone light"><div class="modal" role="dialog" aria-labelledby="t2">
+  <div class="mh"><div class="mt" id="t2">List settings</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="fld"><label class="flab">Name</label><div class="inp">Alice's party</div></div>
+    <fieldset class="rg"><legend>Visibility</legend>
+      <div class="ro"><span class="rdot on"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-eyeslash"/></svg>Private</div><div class="rd">Only you can see it.</div></div></div>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-mailbox"/></svg>Shared-limited</div><div class="rd">Friends see only their own items.</div></div></div>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-usersthree"/></svg>Shared-open</div><div class="rd">Friends see all items.</div></div></div>
+    </fieldset>
+    <p class="warn" role="status"><b>Heads up:</b> saving as Private clears the access list. Carol and Dana will lose access.</p>
+    <div class="acts"><button class="btn pri">Save</button></div>
+  </div>
+</div></div></div>
+
+<div><p class="lab">3 · Phone 375 · Light · Owner with no Friends</p>
+<div class="frame phone light"><div class="modal" role="dialog" aria-labelledby="t3">
+  <div class="mh"><div class="mt" id="t3">List settings</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="fld"><label class="flab">Name</label><div class="inp">Alice's party</div></div>
+    <fieldset class="rg"><legend>Visibility</legend>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-eyeslash"/></svg>Private</div><div class="rd">Only you can see it.</div></div></div>
+      <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-mailbox"/></svg>Shared-limited</div><div class="rd">Friends see only their own items.</div></div></div>
+      <div class="ro"><span class="rdot on"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-usersthree"/></svg>Shared-open</div><div class="rd">Friends see all items.</div></div></div>
+    </fieldset>
+    <div class="fld"><div class="disabled"><label class="flab">Access list</label><div class="inp ms" aria-disabled="true"></div></div>
+      <p class="note">No friends to share with yet. <a href="#">Go to Friends</a></p></div>
+    <div class="acts"><button class="btn pri">Save</button></div>
+  </div>
+</div></div></div>
+</div>
+</section>
+
+<!-- ============ 4. Desktop ============ -->
+<section class="sec">
+<h2>4 · Desktop 1024, light: centred List settings modal over the dimmed List page</h2>
+<p>Opened from the List header ⋮ (inset, right): Archived items · List settings · Delete, with Delete after a divider in danger. The page behind is "Alice's party" as Bob sees it (Owner, so the unread card shows).</p>
+<div class="row">
+<div><p class="lab">Desktop 1024 · Light · List settings</p>
+<div class="frame desk light">
+  <div class="chrome"><i class="d"></i><i class="d"></i><i class="d"></i><span class="url">socialist.home/lists/alices-party</span></div>
+  <header class="bar"><span class="wm">SociaList</span><nav style="display:flex;gap:2px"><a class="nv on" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg>Lists</a><a class="nv" href="#"><svg class="i"><use href="#i-users"/></svg>Friends</a><a class="nv" href="#"><svg class="i"><use href="#i-lock"/></svg>Admin</a></nav><span class="sp"></span>
+  <button class="add"><svg class="i b"><use href="#i-plus"/></svg>Add item</button><span class="av" aria-label="Bob, account menu">B</span></header>
+  <main class="main">
+    <div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div>
+      <span class="ib" aria-label="Shared: friends see all items"><svg class="i"><use href="#i-usersthree"/></svg></span><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+    <div class="card item unr"><span class="cbw"><span class="cb"></span></span><div class="it"><div class="tl"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></div><div class="meta">Added by <a class="ulink" href="#">Carol</a> · 3d</div><div class="rx"><span class="r"><svg class="i"><use href="#i-smiley"/></svg><svg class="i b pl"><use href="#i-plus"/></svg></span></div></div><button class="ib"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+    <div class="card item done"><span class="cbw"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></span><div class="it"><div class="tl"><span class="ttl">Balloons</span></div><div class="meta">Added by <a class="ulink" href="#">Dana</a> · 1d</div><div class="rx"><span class="r"><svg class="i"><use href="#i-smiley"/></svg><svg class="i b pl"><use href="#i-plus"/></svg></span></div></div><button class="ib"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+  </main>
+  <div class="overlay"></div>
+  <div class="modal" role="dialog" aria-labelledby="t4">
+    <div class="mh"><div class="mt" id="t4">List settings</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="fld"><label class="flab">Name</label><div class="inp">Alice's party</div></div>
+      <fieldset class="rg"><legend>Visibility</legend>
+        <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-eyeslash"/></svg>Private</div><div class="rd">Only you can see it.</div></div></div>
+        <div class="ro"><span class="rdot"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-mailbox"/></svg>Shared-limited</div><div class="rd">Friends see only their own items.</div></div></div>
+        <div class="ro"><span class="rdot on"></span><div class="rtx"><div class="rl"><svg class="i"><use href="#i-usersthree"/></svg>Shared-open</div><div class="rd">Friends see all items.</div></div></div>
+      </fieldset>
+      <div class="fld"><label class="flab">Access list</label><div class="inp ms"><span class="pill">Carol<span class="px"><svg class="i"><use href="#i-x"/></svg></span></span><span class="pill">Dana<span class="px"><svg class="i"><use href="#i-x"/></svg></span></span></div></div>
+      <div class="acts"><button class="btn pri">Save</button></div>
+    </div>
+  </div>
+</div></div>
+
+<div><p class="lab">Inset · List header ⋮ open</p>
+<div class="frame inset light">
+  <div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div>
+    <span class="ib"><svg class="i"><use href="#i-usersthree"/></svg></span><button class="ib open" aria-label="List menu" aria-expanded="true"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+  <div class="menu" role="menu"><span class="mi" role="menuitem">Archived items</span><span class="mi" role="menuitem">List settings</span><div class="mdiv"></div><span class="mi dng" role="menuitem">Delete</span></div>
+</div></div>
+</div>
+</section>
+
+<!-- ============ 5. Delete dialog, desktop + phone light ============ -->
+<section class="sec">
+<h2>5 · Delete list confirmation dialog, light (desktop and phone)</h2>
+<p>List header ⋮ → Delete. Plain copy, no emoji. Cancel has default focus (focus ring shown); the danger button names the action. Confirming navigates to the lists index with S10 "List deleted." (not shown).</p>
+<div class="row">
+<div><p class="lab">Desktop 1024 · Light · Delete list</p>
+<div class="frame desk light" style="height:560px">
+  <div class="chrome"><i class="d"></i><i class="d"></i><i class="d"></i><span class="url">socialist.home/lists/alices-party</span></div>
+  <header class="bar"><span class="wm">SociaList</span><nav style="display:flex;gap:2px"><a class="nv on" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg>Lists</a><a class="nv" href="#"><svg class="i"><use href="#i-users"/></svg>Friends</a><a class="nv" href="#"><svg class="i"><use href="#i-lock"/></svg>Admin</a></nav><span class="sp"></span>
+  <button class="add"><svg class="i b"><use href="#i-plus"/></svg>Add item</button><span class="av">B</span></header>
+  <main class="main">
+    <div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div>
+      <span class="ib"><svg class="i"><use href="#i-usersthree"/></svg></span><button class="ib"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+    <div class="card item unr"><span class="cbw"><span class="cb"></span></span><div class="it"><div class="tl"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></div><div class="meta">Added by <a class="ulink" href="#">Carol</a> · 3d</div><div class="rx"><span class="r"><svg class="i"><use href="#i-smiley"/></svg><svg class="i b pl"><use href="#i-plus"/></svg></span></div></div><button class="ib"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+    <div class="card item done"><span class="cbw"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></span><div class="it"><div class="tl"><span class="ttl">Balloons</span></div><div class="meta">Added by <a class="ulink" href="#">Dana</a> · 1d</div><div class="rx"><span class="r"><svg class="i"><use href="#i-smiley"/></svg><svg class="i b pl"><use href="#i-plus"/></svg></span></div></div><button class="ib"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+  </main>
+  <div class="overlay"></div>
+  <div class="modal" role="alertdialog" aria-labelledby="t5d" style="margin-top:0">
+    <div class="mh"><div class="mt" id="t5d">Delete 'Alice's party'?</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mb"><div class="cbody"><p>All its Items will be removed for everyone.</p><p>This can't be undone.</p></div>
+      <div class="acts"><button class="btn out focus">Cancel</button><button class="btn dng">Delete list</button></div></div>
+  </div>
+</div></div>
+
+<div><p class="lab">Phone 375 · Light · Delete list</p>
+<div class="frame phone light" style="height:560px"><div class="modal" role="alertdialog" aria-labelledby="t5p">
+  <div class="mh"><div class="mt" id="t5p">Delete 'Alice's party'?</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb"><div class="cbody"><p>All its Items will be removed for everyone.</p><p>This can't be undone.</p></div>
+    <div class="acts"><button class="btn out focus">Cancel</button><button class="btn dng">Delete list</button></div></div>
+</div></div></div>
+</div>
+</section>
+
+<!-- ============ 6. Dark delete dialog ============ -->
+<section class="sec">
+<h2>6 · Delete list dialog, phone, dark</h2>
+<p>Dark danger fill #F27A88 with the dark label #2A1015 (6.69:1; white would be 2.65:1, rejected). Cancel's focus ring turns cream (#FBEDE6, 13.61:1 on the card).</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Dark · Delete list</p>
+<div class="frame phone dark" style="height:560px"><div class="modal" role="alertdialog" aria-labelledby="t6">
+  <div class="mh"><div class="mt" id="t6">Delete 'Alice's party'?</div><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mb"><div class="cbody"><p>All its Items will be removed for everyone.</p><p>This can't be undone.</p></div>
+    <div class="acts"><button class="btn out focus">Cancel</button><button class="btn dng">Delete list</button></div></div>
+</div></div></div>
+</div>
+</section>
+</body></html>

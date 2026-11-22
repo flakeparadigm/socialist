@@ -6,7 +6,7 @@ Detail that does not belong in the PRD body: decisions already made, notes for a
 
 - **First Admin (FR-39).** Created by a one-time command outside the app code, so that no vulnerability in the web app can create an Admin.
 - **Rate limiting (FR-4).** The builder expects the auth library (Better-Auth) to provide rate limiting and related protections. The deployer only needs to configure trusted proxies. The reverse proxy is not relied on for security.
-- **Item states.** The brief described one state per Item. The PRD uses three independent flags (Read, Done, Archived) by decision.
+- **Item states.** The brief described one state per Item. The PRD uses three flags (Read, Done, Archived), independent except that marking an Item Done also marks it Read (FR-27), by decision.
 
 ## For architecture
 

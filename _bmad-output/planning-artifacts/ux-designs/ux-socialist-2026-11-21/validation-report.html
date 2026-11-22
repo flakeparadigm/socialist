@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UX Design Validation: SociaList (Round 2)</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="report-header">
+      <div class="title">
+        <h1>SociaList — UX Design Validation Report, Round 2</h1>
+        <div class="subtitle">_bmad-output/planning-artifacts/ux-designs/ux-socialist-2026-11-21/DESIGN.md + EXPERIENCE.md</div>
+        <div class="subtitle">0 critical · 3 high · 14 medium · 39 low (round 1: 0 · 10 · 35 · 48)</div>
+      </div>
+    </header>
+    <div class="synthesis">
+      <p>Round 2. The round-1 edit landed well and the pair is now a strong contract. All 279 token references in both files resolve, every light colour role has a -dark twin except the intentional unread-badge-ring, every round-1 Components gap has a row, and the new UJ-12 covers the Contributor view. Of the 48 round-1 items, 41 are fully resolved. One fix regressed: the new Mantine mapping themes MultiSelect pills as orange-1 with text ink, and in dark mode the ink turns cream while the fill doesn't, giving 1.05:1. Fix that and four medium gaps (the Friends badge ring contradicting its token, nav-link hover at 4.23:1, the focus ring inside filled toasts at 1.70–2.54:1, and the Contributor lists-index order) before story-dev. The edit also added repetition and backend detail; it isn't harmful, but it will drift.</p>
+      <p>The two extra lenses agree that nothing is structurally broken. Consistency finds every round-1 decision in both spines; what's left is mostly in the PRD, where FR-19 and the addendum still describe the old model, and in the lists-index rule, which asks for "the newest Item they can see" but prescribes one List-level timestamp that can't produce it. All three reviewers flagged that rule, and it is the one product call left. Buildability rates the spec buildable after one short pass: the light-mode gray palette still leaks into about ten Mantine components, the single reduced-motion rule needs an exact selector with !important and must not gate unmounts on transitionend, the 8% hover overlay can't simply replace the fill on filled controls, the dark danger button gets a white label at 2.65:1 by default, toast theming targets the wrong part, and the Read-as-null rule needs three client-side guards.</p>
+      <p>Change since round 1: 0 critical / 10 high / 35 medium / 48 low (93 findings) became 0 critical / 3 high / 14 medium / 39 low (56). None of the three highs is a missing decision. One is a regression from a round-1 fix (pill contrast) and two are build traps (gray leak, transitionend unmount), each with a one-line fix. Most of the lows are de-duplication, stale tags and PRD wording.</p>
+    </div>
+    <div class="dimension-summary">
+      <div class="dim-card">
+        <div class="dim-name">Flow coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Token completeness</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Component coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">State coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Visual reference coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Bloat &amp; overspecification</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Inheritance discipline</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Shape fit</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+    </div>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>1. Flow coverage</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>PRD UJ-1/UJ-2 and FR-1 to FR-39 checked against UJ-1 to UJ-12. Each has a cast protagonist, numbered steps and one ★; UJ-1's ★ is now on the send; every UJ from 3 to 12 has a Failure line pointing at an E-row. Edit, delete, multi-List add and the Contributor view are covered.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">FR-16, FR-25 and FR-28 are walked but never cited by ID</h3>
+              <span class="finding-location">EXPERIENCE.md › UJ-9, UJ-10, IA ⋮ table</span>
+            </header>
+            <div class="finding-note">Delete List, delete Item and the Item menu are covered in behaviour, but a traceability grep misses them.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add the IDs in brackets where they're realised.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">UJ-6 step 7 describes an empty card stack</h3>
+              <span class="finding-location">EXPERIENCE.md › UJ-6 step 7; Voice and Tone › M6</span>
+            </header>
+            <div class="finding-note">With no accessible Lists the Profile shows M6 "No lists to peek at yet.", not an empty stack.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Say "the M6 empty state, since she can't access any of Dana's Lists yet".</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>2. Token completeness</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Every frontmatter token against the type rules; every {…} reference in both files (all resolve; the remaining braces are runtime copy placeholders); light/dark pairing (32 light roles, 31 twins); every contrast row recomputed. All round-1 tokens resolve and are cited.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">MultiSelect pills are unreadable in dark mode (regression from F12)</h3>
+              <span class="finding-location">DESIGN.md › Colors › Mantine mapping</span>
+            </header>
+            <div class="finding-note">Pills use {colors.orange-1} fill with {colors.text} ink. Palette shades have no -dark twin, so the fill stays #FBE6DF while the ink resolves to #FBEDE6: 1.05:1. Pills appear in Add Item › List(s) and List settings › access list.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add a role pair pill-bg #FBE6DF / pill-bg-dark #5A2E36 with {colors.text} ink (11.84 light, 9.77 dark) and a contrast row.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The Friends nav badge contradicts its token in dark mode</h3>
+              <span class="finding-location">DESIGN.md › Components › Unread count badge; frontmatter unread-badge</span>
+            </header>
+            <div class="finding-note">Prose says the Friends badge keeps its bordeaux ring in both modes (gold vs orange is 1.96:1); the token says ring-dark: 'none'. A consumer following the token ships a ringless gold badge on orange in dark mode.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add components.unread-badge-on-top-bar with a {colors.bordeaux} ring in both modes (4.72:1 vs the bar) and drop the [ASSUMPTION].</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Nav-link hover fails text contrast in light mode</h3>
+              <span class="finding-location">DESIGN.md › nav-link; Colors › Hover and disabled</span>
+            </header>
+            <div class="finding-note">Bordeaux at 8% over the orange bar gives #DC6B49; the 14px/700 bordeaux label is then 4.23:1 (resting 4.72).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Use a lightening hover on the bar in both modes, like Add item and avatar (cream 8% gives #EA7C58, 5.09:1).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The focus ring fails inside filled toasts</h3>
+              <span class="finding-location">DESIGN.md › Focus ring, Toast</span>
+            </header>
+            <div class="finding-note">The success toast carries Undo and every toast has a close button. The ink ring on the fill measures 2.07 (success, light), 1.70 (success, dark), 2.54 (error, light), 2.32 (error, dark), all under 3:1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Inside toasts the ring uses the toast foreground ({colors.on-success} / {colors.on-danger}): 6.88 / 8.54 / 5.61 / 6.69. Add a contrast row.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The dark-resolution rule lists its exceptions incompletely (F10 partial)</h3>
+              <span class="finding-location">DESIGN.md frontmatter components comment; Colors prose</span>
+            </header>
+            <div class="finding-note">It says card.shadow-dark and the badge ring are the only explicit overrides, but button-add-item.hover cites hover-overlay-dark directly and palette shades and anchors never switch. That gap caused the pill bug.</div>
+            <div class="finding-fix"><strong>Fix:</strong> One sentence: "Palette shades and anchors are fixed in both modes; a reference that already ends in -dark is literal."</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">A contrast row is mislabelled and two pairs are still missing</h3>
+              <span class="finding-location">DESIGN.md › Colors contrast table</span>
+            </header>
+            <div class="finding-note">"Link-preview text on preview 6.35 / 7.13" is the blue link on the panel; preview text is 13.13 / 12.12. Link on card (6.88 / 8.01) and danger text on page body (4.67 / 6.69) are still not stated.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Relabel the row and add the two rows.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The danger-label row keeps stale [ASSUMPTION] tags</h3>
+              <span class="finding-location">DESIGN.md › contrast table</span>
+            </header>
+            <div class="finding-note">on-danger / on-danger-dark now define exactly the assumed values.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Drop both tags.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Some token values are not values</h3>
+              <span class="finding-location">DESIGN.md frontmatter (user-link, toast-*, unread-badge, hover-overlay)</span>
+            </header>
+            <div class="finding-note">user-link.decoration holds a sentence; toast progress says "at 50% opacity"; unread-badge.min-size duplicates {spacing.target-min}; hover-overlay is the only 8-digit alpha colour.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Split into decoration / decoration-hover, add progress-opacity: '0.5', cite {spacing.target-min}, and note the alpha format.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">components.avatar and components.unread-dot are uncited (F24 partial)</h3>
+              <span class="finding-location">DESIGN.md › Components › Avatar, Unread dot</span>
+            </header>
+            <div class="finding-note">The rows describe the tokens by value only.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Cite the tokens.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Two dark input backgrounds</h3>
+              <span class="finding-location">DESIGN.md › Mantine mapping; components.input</span>
+            </header>
+            <div class="finding-note">The mapping justifies the focus border on dark-6 (12.12:1) while the token says surface-card (#3A1A20, 13.61:1). Both pass.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Pick one dark input background.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>3. Component coverage</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Every component named in either file has a DESIGN row and an EXPERIENCE behaviour row, including the new ⋮ menu, Confirmation dialog, Page header, User name link and Load-error state. Names are consistent.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The Visibility icon is focusable but sits in a 32px slot</h3>
+              <span class="finding-location">DESIGN.md › Visibility icon</span>
+            </header>
+            <div class="finding-note">It has a tooltip on keyboard focus; every other icon control on phone uses {spacing.target-touch}.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Use the {components.icon-button} sizes, or make it non-focusable with an accessible name.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Two hover systems</h3>
+              <span class="finding-location">DESIGN.md › Mantine mapping; Hover and disabled</span>
+            </header>
+            <div class="finding-note">--mantine-color-default-hover = orange-0, while every product control uses the overlay. It's unclear which Select options and Menu items get.</div>
+            <div class="finding-fix"><strong>Fix:</strong> State that default-hover covers Mantine-internal surfaces (Select/MultiSelect options) and product controls use the overlay.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>4. State coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Each IA surface for loading, empty, error, focus, offline, permission-denied and reduced motion. All five round-1 state gaps are closed.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The Contributor lists-index order can't come from the named mechanism (D1 partial)</h3>
+              <span class="finding-location">EXPERIENCE.md › State Patterns › Lists index order</span>
+            </header>
+            <div class="finding-note">The rule is "the newest Item they can see (on Shared-limited, their own)"; the mechanism is one insert-only lastItemAddedAt on each List. That gives Shared-limited Contributors the newest Item anyone added, the leak D1 was meant to close.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Keep the List value for the Owner and Shared-open; order Shared-limited Contributors by their own newest Item. Leave storage to architecture.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">"The page header stays" is impossible on data-titled pages (D2 partial)</h3>
+              <span class="finding-location">EXPERIENCE.md › Page load failed; DESIGN.md › Load-error state</span>
+            </header>
+            <div class="finding-note">On the List page, Archived items and Profile, the header content comes from the failed query.</div>
+            <div class="finding-fix"><strong>Fix:</strong> "Static page titles stay (Lists, Friends, Account, Admin); on data-titled pages the header area is part of the error state."</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Motion-end events never fire under the global reduced-motion rule</h3>
+              <span class="finding-location">EXPERIENCE.md › Motion › Reduced motion</span>
+            </header>
+            <div class="finding-note">If the Archive exit waits for transitionend to drop the card, the card never leaves.</div>
+            <div class="finding-fix"><strong>Fix:</strong> One line: state changes must not depend on motion-end events.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Empty-state surface lists omit Profile, Admin › Invite links and Add Item</h3>
+              <span class="finding-location">EXPERIENCE.md › Component Patterns › Empty state; State Patterns › Empty</span>
+            </header>
+            <div class="finding-note">M6, M7 and M8 have copy but aren't listed.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add them, marking M7 and M8 inline.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>5. Visual reference coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>imports/ (4 wireframes, palette reference) and the chosen .working/ mocks. No mockups/ yet; mocks come later.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The new component rows have no visual reference</h3>
+              <span class="finding-location">DESIGN.md › Components</span>
+            </header>
+            <div class="finding-note">⋮ menu, Confirmation dialog, Load-error state, Page header back link, card stacks and User name link. Expected until mockups/ exists.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Cover them in the key-screen mocks.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">EXPERIENCE links color-themes-4.html without the superseded caveat</h3>
+              <span class="finding-location">EXPERIENCE.md line 14</span>
+            </header>
+            <div class="finding-note">DESIGN names the superseded parts; EXPERIENCE still points to it for unread card states, whose rows are the superseded flush/square ones.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add "(flush layout and font sizes superseded; see DESIGN.md)".</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>6. Bloat &amp; overspecification</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Repetition, implementation detail and DESIGN/EXPERIENCE ownership.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Backend and implementation detail has spread into both spines</h3>
+              <span class="finding-location">EXPERIENCE.md Foundation, State, A11y; DESIGN.md Mantine mapping</span>
+            </header>
+            <div class="finding-note">Read as null, network-only, lastItemAddedAt, showToast(), useLongPress, grid-template-rows, cssVariablesResolver and others. These were approved, so this is a note only.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Keep each once (Foundation, tagged "for architecture") and refer back.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Some rules repeat across sections</h3>
+              <span class="finding-location">Both spines</span>
+            </header>
+            <div class="finding-note">Top-bar focus ring 4× in DESIGN; Read privacy in six places; Mantine ≥ 9.7 three times; Done flourish mechanics three times; the voice exception twice within 15 lines (F22 partial).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Keep one statement each and refer to it from the others.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">DESIGN.md › Components carries behaviour</h3>
+              <span class="finding-location">DESIGN.md › Avatar, Item card, Done checkbox read-only, Done flourish</span>
+            </header>
+            <div class="finding-note">"Opens the avatar menu", "the card is not a control", aria-hidden markup, "CSS only, no library".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Trim DESIGN to appearance; leave the mechanics in EXPERIENCE.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">A11y Floor and Layout &amp; Spacing repeat px values next to tokens</h3>
+              <span class="finding-location">EXPERIENCE.md › Accessibility Floor; DESIGN.md › Layout &amp; Spacing</span>
+            </header>
+            <div class="finding-note">40 / 32 / 28 / 24 restated; F31 fixed only Responsive.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Cite tokens only in EXPERIENCE.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>7. Inheritance discipline</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Approved copy used everywhere; Visibility names match the glossary; SociaList mapped to the PRD's Socialist; the PRD now agrees on Contributor Done, Done → Read, archived Items hidden from Contributors, Shared-open and lenient share parsing.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The Shared 404 row keeps a decided [ASSUMPTION]</h3>
+              <span class="finding-location">EXPERIENCE.md › Shared 404</span>
+            </header>
+            <div class="finding-note">Approved M9 copy ("Signed in: Back to your lists") has decided it.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Drop the tag.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>8. Shape fit</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>DESIGN.md keeps the canonical order with a trailing Open Questions; EXPERIENCE.md has every default section plus Motion, Responsive &amp; Platform and Inspiration &amp; Anti-patterns. Both frontmatters are complete.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+        </div>
+      </details>
+    </section>
+    <section class="reviewer-section">
+      <details>
+        <summary>
+          <h2>Consistency review</h2>
+          <span class="reviewer-source">review-consistency-r2.md</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>This round's decisions are reflected in both spines, and neither contradicts them: no Read signal for Contributors anywhere, split Owner/Contributor sorts, read-only Done, Done marks Read, archived Items hidden with a 404 on the Archived page, Shared-open shows every Item, one global reduced-motion rule. Every FR/NFR citation checked says what the spine claims. What's left is mostly in the PRD and its addendum, which were only partly updated, plus one new internal contradiction in the lists-index order rule. Nothing is critical or high.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">PRD FR-19 still says everyone sees every Item</h3>
+              <span class="finding-location">prd.md › FR-19</span>
+            </header>
+            <div class="finding-note">After D8, the Owner's default view and every Contributor's view leave out archived Items (FR-29). A builder reading FR-19 alone would show archived Items on Shared-open Lists.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Write "all unarchived Items" in both bullets and point to FR-29.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The PRD addendum still says the states are fully independent</h3>
+              <span class="finding-location">addendum.md › Decided at finalize</span>
+            </header>
+            <div class="finding-note">§4.5 now says "mostly independent … marking Done also marks Read".</div>
+            <div class="finding-fix"><strong>Fix:</strong> "Three flags, independent except that marking Done also marks Read (FR-27)."</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The lists-index order rule contradicts itself for non-Owners</h3>
+              <span class="finding-location">EXPERIENCE.md › State Patterns › Lists index order</span>
+            </header>
+            <div class="finding-note">One insert-only List-level timestamp can't give "the newest Item they can see". On Shared-limited it orders by other people's Items; if the Owner archives or deletes the newest Item, a Contributor can no longer see it, yet the timestamp stays.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Owner: List value. Contributors: a per-viewer value (per-(List, author) on Shared-limited). State that "can see" means "could see when added".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">FR-26 lists the ways to mark Read two different ways</h3>
+              <span class="finding-location">prd.md › FR-26</span>
+            </header>
+            <div class="finding-note">The first list leaves out the Item menu (FR-28).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add "or from the Item menu (FR-28)" to the first bullet.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">FR-24/FR-25 don't account for archived Items</h3>
+              <span class="finding-location">prd.md › FR-24, FR-25, FR-29</span>
+            </header>
+            <div class="finding-note">A Contributor author can't see, edit or delete their own Item once it is archived.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add to FR-29: while an Item is archived, only the Owner can act on it.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">FR-35 and FR-17 wording is stale</h3>
+              <span class="finding-location">prd.md › FR-35, FR-17</span>
+            </header>
+            <div class="finding-note">FR-35 says "a title and a URL" (the clarification also reads text); FR-17 says "a table … selecting a row opens the List" (only the name is a link).</div>
+            <div class="finding-fix"><strong>Fix:</strong> FR-35: "a title, text and URL". FR-17: "a list of every List … the List name opens it", or add an FR-17 note in EXPERIENCE.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The PRD memlog doesn't record this round's PRD edits</h3>
+              <span class="finding-location">prds/…/.memlog.md</span>
+            </header>
+            <div class="finding-note">Read-null, archived Items hidden, the Friends glossary and the FR-35 clarification are logged only in the UX memlog.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add a (change) entry to the PRD memlog.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The Friends nav badge contradicts its own token</h3>
+              <span class="finding-location">DESIGN.md › Unread count badge</span>
+            </header>
+            <div class="finding-note">Same as rubric §2 medium.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add a nav-badge token whose ring stays bordeaux in both modes.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Avatar hover is in prose but not the token</h3>
+              <span class="finding-location">DESIGN.md › Hover and disabled; components.avatar</span>
+            </header>
+            <div class="finding-note">components.avatar has no hover; the "only explicit dark overrides" comment is out of date.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add hover: '{colors.hover-overlay-dark}' to avatar and list the fixed-mode references in the comment.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">M3's trigger is unclear on Shared-open Lists</h3>
+              <span class="finding-location">EXPERIENCE.md › M3; Component Patterns › Empty state</span>
+            </header>
+            <div class="finding-note">"None of theirs visible" would wrongly fire on a Shared-open List with other people's Items; the Empty-state row's CTA differs from M3.</div>
+            <div class="finding-fix"><strong>Fix:</strong> M3 = "Contributor, the List shows no Items"; point the row at M2/M3 for the CTA.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Remove friend has no error toast</h3>
+              <span class="finding-location">EXPERIENCE.md › Error toasts E7/E8</span>
+            </header>
+            <div class="finding-note">S13 Remove friend is optimistic, but E7 covers request/accept/decline and E8 "Any delete".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Say that E8 covers Friend removal.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Terminology drift against the PRD</h3>
+              <span class="finding-location">EXPERIENCE.md › intro term mapping</span>
+            </header>
+            <div class="finding-note">"archive view" / "archived items button" and "Item menu" aren't mapped; Visibility levels are capitalised though the glossary is lowercase.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add the two mappings; note capitalisation is the UI display form.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">[ASSUMPTION] tags remain (21 in EXPERIENCE, 3 in DESIGN)</h3>
+              <span class="finding-location">Both spines</span>
+            </header>
+            <div class="finding-note">The memlog treats remaining assumptions as accepted and both Open Questions say None.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Remove the tags and keep the text, or mark them once as accepted defaults.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="reviewer-section">
+      <details>
+        <summary>
+          <h2>Buildability review</h2>
+          <span class="reviewer-source">review-buildability-r2.md</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Buildable; one more short pass is recommended before architecture. Every Mantine API the spec cites exists and works as described (cssVariablesResolver, variantColorResolver, respectReducedMotion, withAutoCloseProgress, role on show(), Checkbox readOnly, useLongPress, .mantine-focus-auto, the dark slot mapping). What remains: the light gray palette still leaks into roughly ten components; CSS-only motion has two traps; the 8% overlay can't be a plain background on filled controls; and lastItemAddedAt contradicts "newest Item they can see".</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">"Nothing falls back to Mantine's grey" isn't true in light mode</h3>
+              <span class="finding-location">DESIGN.md › Colors › Mantine mapping</span>
+            </header>
+            <div class="finding-note">Tooltip (gray-9 / gray-2), Skeleton (gray-3), Menu divider, Pill (gray-1), input border (gray-4), disabled input (gray-1), Checkbox border, Notification close, dimmed and placeholder all use gray-*. Only dark was replaced.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Replace theme.colors.gray with a warm 10-shade array: #FDF4F1, #F8EAE5, #F0D5C8, #E4CECA, #CDAFAF, #A88C8F, #7A565C, #5A2E36, #481D24, #2A1015.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">transitionend / animationend never fire under the global reduced-motion rule</h3>
+              <span class="finding-location">EXPERIENCE.md › Motion</span>
+            </header>
+            <div class="finding-note">An unmount that waits for the transition leaves a 0-height card in the DOM, with its stack gap and focusable controls still in the Tab order.</div>
+            <div class="finding-fix"><strong>Fix:</strong> "Unmount on a timer matching the duration (setTimeout 300), never on transitionend/animationend."</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The reduced-motion rule as worded won't stop Skeleton or Mantine transitions</h3>
+              <span class="finding-location">EXPERIENCE.md › Motion › Reduced motion</span>
+            </header>
+            <div class="finding-note">Skeleton animates ::after, which * doesn't match; Mantine class rules outrank *; Transition writes inline styles.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Give the rule verbatim with *, *::before, *::after and !important; state that resting styles are end states. Accept that the toast progress bar doesn't show.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The grid-template-rows collapse clashes with overflow: visible and the card gap</h3>
+              <span class="finding-location">EXPERIENCE.md › Motion; DESIGN.md › Item card, Layout</span>
+            </header>
+            <div class="finding-note">A 0fr track needs overflow: hidden, which clips the shadow and Done burst; a stack gap stays after collapse, so the stack jumps 6–8px on removal.</div>
+            <div class="finding-fix"><strong>Fix:</strong> overflow: hidden only while data-motion is set; card spacing as padding-bottom inside the wrapper, not stack gap.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">An 8-digit-hex overlay works only on transparent controls</h3>
+              <span class="finding-location">DESIGN.md › Hover and disabled</span>
+            </header>
+            <div class="finding-note">On danger, Add item, avatar and the selected chip, background-color replaces the fill; Mantine Button takes a single --button-hover.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Pre-mix in variantColorResolver: hover: color-mix(in srgb, var(--sl-danger), #481D24 8%), or the cream mix for bordeaux fills.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">The dark danger button fails with Mantine's default label</h3>
+              <span class="finding-location">DESIGN.md › Buttons, Mantine mapping</span>
+            </header>
+            <div class="finding-note">Filled Buttons default to white; white on #F27A88 is 2.65:1 (recomputed; the reviewer said about 2.85). The resolver only handles filled orange.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Extend the resolver to color === 'danger': background var(--sl-danger), color var(--sl-on-danger), mixed hover.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Toast theming points at the wrong component and property</h3>
+              <span class="finding-location">DESIGN.md › Toast; toast-*.progress</span>
+            </header>
+            <div class="finding-note">The progress line is the progress selector of &lt;Notifications&gt;; opacity: .5 would override the paused hide; the check-circle icon circle uses --notification-color.</div>
+            <div class="finding-fix"><strong>Fix:</strong> &lt;Notifications classNames={{ progress }}&gt; with a color-mix background, never opacity; add icon to the Notification classNames.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">lastItemAddedAt (insert-only) contradicts "newest Item they can see"</h3>
+              <span class="finding-location">EXPERIENCE.md › Lists index order</span>
+            </header>
+            <div class="finding-note">Contributors never see archived Items, but an insert-only List value still counts them; Shared-limited needs a per-(List, User) value.</div>
+            <div class="finding-fix"><strong>Fix:</strong> (a) Compute MAX(created_at) over viewer-visible Items, or (b) add an insert-only per-(List, User) value. (a) is simpler.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Read-as-null needs three client rules</h3>
+              <span class="finding-location">EXPERIENCE.md › Foundation, Accessibility › Read privacy</span>
+            </header>
+            <div class="finding-note">The Relay store survives sign-out/sign-in in the same tab; a service worker must not cache /graphql or /api/auth; optimistic responses must not invent isRead, and rendering must gate on === false vs null.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Fresh Relay Environment on every sign-in/out; SW caches static assets only; null Read means no signal.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Who-reacted with a controlled Tooltip</h3>
+              <span class="finding-location">EXPERIENCE.md › Who-reacted</span>
+            </header>
+            <div class="finding-note">Once opened is passed, Tooltip ignores its events; the close of a long-press tooltip is unspecified.</div>
+            <div class="finding-fix"><strong>Fix:</strong> One state drives all three; the tooltip stays open until the next tap or 3s.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">auxclick also fires for the right button</h3>
+              <span class="finding-location">EXPERIENCE.md › Links</span>
+            </header>
+            <div class="finding-note">Context-menu "Open in new tab" fires neither click nor auxclick.</div>
+            <div class="finding-fix"><strong>Fix:</strong> onAuxClick only when button === 1; context-menu opens don't mark Read (accepted).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The --sl-* variables are used but never listed</h3>
+              <span class="finding-location">DESIGN.md › Mantine mapping</span>
+            </header>
+            <div class="finding-note">cssVariablesResolver only declares variables; it doesn't set a background on html, body.</div>
+            <div class="finding-fix"><strong>Fix:</strong> One --sl-{role} per semantic role; one body rule; the top bar re-scopes focus ring and hover overlay.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Nav-link hover in dark resolves to cream over the always-orange bar</h3>
+              <span class="finding-location">DESIGN.md › nav-link</span>
+            </header>
+            <div class="finding-note">It lightens in dark and darkens in light on the same orange.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Add a fixed-mode on-top-bar hover, like focus-ring-on-top-bar.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Theme colour keys default to shade 5 for filled variants</h3>
+              <span class="finding-location">DESIGN.md › Colors frontmatter comments</span>
+            </header>
+            <div class="finding-note">color="blue" gives #4A86B0, color="gold" gives #E8AE3A.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Reference blue.6 / gold.4 or the --sl-* role variables, never the bare key.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Dark input background</h3>
+              <span class="finding-location">DESIGN.md › Inputs</span>
+            </header>
+            <div class="finding-note">Mantine's dark input is dark-6; the token says surface-card.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Accept dark-6 or delete the background line.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The phone toast's 12px inset fights Mantine for 4px</h3>
+              <span class="finding-location">DESIGN.md › Toast; EXPERIENCE.md › Responsive</span>
+            </header>
+            <div class="finding-note">Mantine's container already insets 16px with max-width 440px.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Use the Mantine default container and drop the custom media query.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The Contributor checkbox can reuse Checkbox.Indicator</h3>
+              <span class="finding-location">DESIGN.md › Done checkbox, read-only</span>
+            </header>
+            <div class="finding-note">Same visual, no input, not focusable.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Name &lt;Checkbox.Indicator checked={done} aria-hidden /&gt; plus the hidden text.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">The relative-time format has no upper bound</h3>
+              <span class="finding-location">EXPERIENCE.md › Item card</span>
+            </header>
+            <div class="finding-note">"12m", "2d"; nothing after a week or a year.</div>
+            <div class="finding-fix"><strong>Fix:</strong> now / m / h / d up to 6d, then a short date (year if not current); exact timestamp in a title.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <div class="mechanical">
+      <h3>Mechanical notes</h3>
+      <ul>
+        <li>All 279 token references resolve; the path.to.token example in Foundation is inline code.</li>
+        <li>Light/dark pairs: 32 light roles, 31 twins; unread-badge-ring has no twin by design. No orphan -dark keys. The only non-6-digit colours are hover-overlay / hover-overlay-dark (8-digit alpha).</li>
+        <li>Unused tokens: typography h1–h3, spacing xs–xl, most rounded keys and supporting palette shades (acceptable as Mantine arrays); components.avatar is never cited.</li>
+        <li>New failing pairs (recomputed): pill ink on orange-1 11.84 / 1.05; nav label on hovered bar 4.23 / 5.09; focus ring on success toast 2.07 / 1.70; on error toast 2.54 / 2.32; ringless Friends badge on the bar 1.96; white label on danger-dark 2.65.</li>
+        <li>New passing pairs: Add item / avatar hover vs bar 3.80; gold on hovered bordeaux 7.44; danger hover label 6.06 / 7.15; primary disabled label about 1.8 / 2.2 (exempt as disabled).</li>
+        <li>Stale [ASSUMPTION] tags: the Shared 404 signed-in link, the danger-label colours, the Friends badge. None contradicts a memlog decision.</li>
+        <li>Every contrast figure in this report was recomputed with the WCAG 2.x relative-luminance formula.</li>
+      </ul>
+    </div>
+    <footer class="report-footer">
+      <div class="meta">
+        <span>Rubric: _bmad-output/planning-artifacts/ux-designs/ux-socialist-2026-11-21/review-rubric-r2.md</span>
+        <span>Also: review-consistency-r2.md, review-buildability-r2.md</span>
+        <span>Generated: 2026-11-21T13:55:43Z</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
