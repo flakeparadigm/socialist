@@ -40,3 +40,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
   summary: Set the Node HTTP server's `keepAliveTimeout` and `headersTimeout` above Traefik's backend idle timeout.
   evidence: Unverified, medium if true. Node's 5 s keep-alive default is shorter than Traefik's 90 s backend `idleConnTimeout`, which can cause intermittent 502s when the proxy reuses a socket Node has closed. To settle it, check against the deployed Traefik settings in 1.2b.
+- source_spec: none
+  summary: Story 1.2c, the container image. It is a multi-stage, multi-arch Dockerfile on a musl base (or with jemalloc) with a Node heap cap. Its entrypoint runs the server or the `migrate` command. The image is built in CI. It also absorbs these 1.2a deferrals: verify the `start` script boots, test the 10 s drain-timeout exit 1, and tune `keepAliveTimeout`/`headersTimeout` for Traefik.
+  evidence: Split from Story 1.2b at the user's request, because it can be shipped on its own. It packages 1.2b's server and `migrate` command, so 1.2b's DB delivery (Prisma setup, real `Db` pool, `migrate`, MariaDB Compose, real `/healthz`) comes first.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Keep table collation binary in Prisma migrations. Prisma's MySQL `CREATE TABLE` emits `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`, which overrides 1.2b's `utf8mb4_bin` database default. Stories 1.5/1.6 must edit generated table migrations to `utf8mb4_bin`, or add a check that rejects any other `COLLATE` under `prisma/migrations/**`.
+  evidence: The 1.2b blind review found it. `0_init` sets only the database default, so the AD-11 and AD-16 case-sensitivity guarantee would silently fail for the first models. Story 1.3's `Bob`/`bob` collation test catches it at the table level.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Automate the real-DB checks in the Story 1.3 harness. They cover `createDb().ping()` returning true, `migrate` exiting 0 on two runs in a row, and `@@collation_database` being `utf8mb4_bin`.
+  evidence: The 1.2b verification-gap review found these covered only by the manual pre-commit check. CI stays DB-free until 1.3, at the user's decision.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Resolved. 1.2b settles 1.2a's ping pile-up item with a single-flight `ping` capped at 5 s. The image, multi-arch and CI-build scope of the original 1.2b entry, and the `keepAliveTimeout` item, now belong to Story 1.2c.
+  evidence: See `spec-1-2b-db-delivery.md` (Design Notes and Review Triage Log) and the 1.2c entry above.

@@ -483,7 +483,7 @@ flowchart TD
   - **Runtime.**
     - The Prisma MariaDB pool holds about 5 connections.
     - The base image is musl (or uses jemalloc) for `sharp` and `re2`.
-    - pnpm `allowBuilds` lists only the native dependencies (`sharp`, `re2`).
+    - pnpm `allowBuilds` lists only the native dependencies (`sharp`, `re2`) and `@prisma/engines`, whose postinstall installs the schema-engine binary so `migrate` works offline.
     - The Node heap is capped to fit NFR-10.
     - On SIGTERM the app drains requests, then closes the pool.
   - **Logging.**

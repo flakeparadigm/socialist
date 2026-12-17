@@ -50,5 +50,12 @@
       }
     ]
   },
-  "ignorePatterns": ["_bmad/**", "_bmad-output/**", ".claude/**", ".agents/**", ".bmad-loop/**"]
+  "ignorePatterns": [
+    "_bmad/**",
+    "_bmad-output/**",
+    ".claude/**",
+    ".agents/**",
+    ".bmad-loop/**",
+    "apps/server/src/data/generated/**"
+  ]
 }

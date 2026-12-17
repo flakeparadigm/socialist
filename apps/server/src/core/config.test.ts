@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { CONFIG_KEYS, ConfigError, loadConfig, type ConfigKey } from "./config.ts";
+import { CONFIG_KEYS, ConfigError, loadConfig, loadDatabaseUrl, type ConfigKey } from "./config.ts";
 
 const VALID = {
   DATABASE_URL: "mysql://app:pw@db:3306/socialist",
@@ -86,6 +86,12 @@ const INVALID: Record<ConfigKey, string[]> = {
     "mysql://db/socialist ",
     "mysql://db/soc\tialist",
     "mysql://db/socialist\n",
+    "mysql://u:p%zz@db/socialist",
+    "mysql://u%e0:p@db/socialist",
+    "mysql://db/soc%zzialist",
+    "mysql://db/socialist?ssl=true",
+    "mysql://db/socialist?",
+    "mysql://db/socialist#x",
   ],
   BETTER_AUTH_SECRET: ["", "short-secret-value", "x".repeat(31)],
   PUBLIC_BASE_URL: [
@@ -150,5 +156,33 @@ describe("loadConfig: several bad", () => {
     const err = errorOf(env);
     expect(err.message).not.toContain("short-secret-value");
     expect(err.message).not.toContain("99999");
+  });
+});
+
+describe("loadDatabaseUrl", () => {
+  test.each(["mysql://app:pw@db:3306/socialist", "mariadb://db/socialist"])(
+    "returns a valid %s unchanged",
+    (value) => {
+      expect(loadDatabaseUrl({ DATABASE_URL: value })).toBe(value);
+    },
+  );
+
+  test("ignores every other key", () => {
+    expect(loadDatabaseUrl({ DATABASE_URL: VALID.DATABASE_URL, PORT: "0" })).toBe(
+      VALID.DATABASE_URL,
+    );
+  });
+
+  test.each([undefined, ...INVALID.DATABASE_URL])("rejects %j, naming only the key", (value) => {
+    let caught: unknown;
+    try {
+      loadDatabaseUrl({ DATABASE_URL: value });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(ConfigError);
+    const err = caught as ConfigError;
+    expect(err.keys).toEqual(["DATABASE_URL"]);
+    if (value) expect(err.message).not.toContain(value);
   });
 });

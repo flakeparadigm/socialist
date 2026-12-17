@@ -64,6 +64,16 @@ function parseDatabaseUrl(value: string | undefined): string | null {
   if (url.hostname === "") return null;
   // Exactly one non-empty path segment: the database name.
   if (!/^\/[^/]+$/.test(url.pathname)) return null;
+  // No query options or hash: the pool reads none of them, so `?ssl=true` would be dropped.
+  if (value.includes("?") || value.includes("#")) return null;
+  // Credentials and the database name must percent-decode, as the pool decodes them.
+  try {
+    decodeURIComponent(url.username);
+    decodeURIComponent(url.password);
+    decodeURIComponent(url.pathname);
+  } catch {
+    return null;
+  }
   return value;
 }
 
@@ -119,6 +129,16 @@ function parsePort(value: string | undefined): number | null {
   if (value === undefined || !/^[1-9]\d{0,4}$/.test(value)) return null;
   const port = Number(value);
   return port <= 65535 ? port : null;
+}
+
+/**
+ * Validates only `DATABASE_URL`, by the same rule as `loadConfig`, for commands such as `migrate`
+ * that need nothing else. Throws `ConfigError` with `keys` `["DATABASE_URL"]`.
+ */
+export function loadDatabaseUrl(env: Readonly<Record<string, string | undefined>>): string {
+  const databaseUrl = parseDatabaseUrl(env["DATABASE_URL"]);
+  if (databaseUrl === null) throw new ConfigError(["DATABASE_URL"]);
+  return databaseUrl;
 }
 
 /** Validates `env` and returns a frozen `Config`, or throws `ConfigError` naming every bad key. */

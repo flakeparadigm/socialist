@@ -1,0 +1,30 @@
+# MariaDB 12.3 for dev and tests (AD-16). Not for production: the credentials are dev-only.
+#   docker compose -f docker/compose.yaml up -d --wait
+# The matching dev URL:
+#   DATABASE_URL=mysql://socialist:socialist-dev@127.0.0.1:3306/socialist
+name: socialist
+
+services:
+  mariadb:
+    image: mariadb:12.3
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_bin
+    environment:
+      MARIADB_ROOT_PASSWORD: socialist-dev-root
+      MARIADB_DATABASE: socialist
+      MARIADB_USER: socialist
+      MARIADB_PASSWORD: socialist-dev
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+volumes:
+  mariadb-data:
