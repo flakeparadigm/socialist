@@ -561,20 +561,22 @@ flowchart TD
 
 ## Stack
 
+The pnpm catalog records each npm row as a `~` (patch-only) range at the latest patch; rows marked exact are pinned exactly. `pnpm-lock.yaml` fixes what is installed.
+
 | Name | Version |
 | --- | --- |
 | Node.js | 26 LTS |
-| pnpm | 12.21 |
+| pnpm | 12.29 |
 | TypeScript | 7.0 |
 | React | 19.3 |
-| Vite + @vitejs/plugin-react | 8.3 / 6.3 |
+| Vite + @vitejs/plugin-react | 8.4 / 6.3 |
 | vite-plugin-relay | 2.2 |
 | react-relay / relay-compiler | 21.0 |
-| @tanstack/react-router / router-plugin (file-based) | 1.170 / 1.169 |
-| Mantine (core, notifications) | 9.8 |
+| @tanstack/react-router / router-plugin (file-based) | 1.171 / 1.170 |
+| Mantine (core, notifications) | 9.9 |
 | vite-plugin-pwa (Workbox 7.4) | 2.0 |
-| Hono / @hono/node-server | 4.13 / 2.1 |
-| graphql-yoga / plugin-csrf-prevention | 6.1 / 4.1 |
+| Hono / @hono/node-server | 5.0 / 2.1 |
+| graphql-yoga / plugin-csrf-prevention | 6.2 / 4.2 |
 | graphql-armor (Yoga plugins) | current at scaffold, pinned |
 | @graphql-codegen/cli / typescript-resolvers | 8.0 / 7.0 |
 | graphql-relay | 0.11 |
@@ -582,12 +584,12 @@ flowchart TD
 | prisma / @prisma/client / @prisma/adapter-mariadb | 7.10.1 exact (not 8) |
 | MariaDB | 12.3 LTS |
 | guarded-fetch | 0.3.0 exact |
-| metascraper + metascraper-title + metascraper-image | 5.58 |
+| metascraper + metascraper-title + metascraper-image | 6.0 |
 | sharp | 0.35 |
 | Pino | 10.4 |
 | Vitest + React Testing Library | 5.1 |
-| Playwright | 1.65 |
-| Oxlint / Oxfmt | 1.94 / 0.79 |
+| Playwright | 1.66 |
+| Oxlint / Oxfmt | 1.98 / 0.83 |
 
 ## Structural Seed
 
