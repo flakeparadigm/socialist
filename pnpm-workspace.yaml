@@ -2,10 +2,14 @@ packages:
   - apps/*
   - packages/*
 
-# Only these dependencies may run install/build scripts.
+# Only these dependencies may run install/build scripts. `@prisma/engines` installs the
+# schema-engine binary that `migrate` needs. `prisma`'s own preinstall only warns about legacy
+# versions, so it is explicitly denied (pnpm fails the install on an undecided build script).
 allowBuilds:
   sharp: true
   re2: true
+  "@prisma/engines": true
+  prisma: false
 
 # The Stack table (ARCHITECTURE-SPINE.md › Stack). Packages reference these with `catalog:`.
 # `~` ranges accept patch releases only; pnpm-lock.yaml still fixes the installed version,

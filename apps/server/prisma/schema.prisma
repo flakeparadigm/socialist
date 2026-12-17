@@ -1,0 +1,14 @@
+// The SociaList schema. Models arrive with Stories 1.5 and 1.6.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/data/generated"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}

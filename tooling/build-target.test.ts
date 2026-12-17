@@ -44,3 +44,24 @@ test("every workspace package resolves to the root browserslist and defines none
     expect(readJson(join(dir, "package.json")), dir).not.toHaveProperty("browserslist");
   }
 });
+
+test("pnpm allowBuilds permits build scripts for exactly sharp, re2 and @prisma/engines (AD-16)", () => {
+  const lines = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8").split("\n");
+  const start = lines.indexOf("allowBuilds:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const entries: Record<string, string> = {};
+  for (const raw of lines.slice(start + 1)) {
+    const line = raw.replace(/\s+#.*$/, "");
+    if (/^\s*(#.*)?$/.test(line)) continue; // blank or comment-only
+    if (!/^\s/.test(line)) break; // the next top-level key ends the map
+    const match = /^\s+["']?([^"':\s]+)["']?:\s*(\S+)\s*$/.exec(line);
+    expect(match?.[1] && match[2], `unparsed allowBuilds line: ${raw}`).toBeTruthy();
+    if (match?.[1] && match[2]) entries[match[1]] = match[2];
+  }
+  const allowed = Object.keys(entries).filter((name) => entries[name] === "true");
+  expect(allowed.toSorted()).toEqual(["@prisma/engines", "re2", "sharp"]);
+  // Any other entry only records an explicit denial.
+  for (const [name, value] of Object.entries(entries)) {
+    expect(value, name).toMatch(/^(true|false)$/);
+  }
+});

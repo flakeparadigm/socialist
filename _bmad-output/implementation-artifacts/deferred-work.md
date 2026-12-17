@@ -22,3 +22,33 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
   summary: Supersedes the `ubuntu-slim` CI check. Confirm the first GitHub Actions run of `pnpm check` on `ubuntu-latest` is green before treating Story 1.1 as done.
   evidence: `ubuntu-slim` failed twice, because oxlint's JS-plugin allocator pool panics when the container refuses its 4 GiB virtual reservations, even with `--threads=1`. CI was reverted to `ubuntu-latest` (15-minute timeout) at the user's decision. No CI run has passed yet.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
+  summary: Resolved. Closes the `ubuntu-latest` CI confirmation and every Story 1.1 split and follow-up entry above, and leaves no open item from Story 1.1.
+  evidence: On `ubuntu-latest`, `pnpm check` passed in GitHub Actions on the reverted workflow (98734ce), as the user reported. PR flakeparadigm/socialist#25 merged it and the dependency update (8034983) into `main` as e93a0f2. Stories 1.1b, 1.1c and 1.1d shipped, including the `react/no-danger` fixture and the schema-rejection tests. Story 1-1 is `done` in sprint status.
+- source_spec: none
+  summary: Story 1.2b — container and DB delivery. Covers the Prisma schema seed and the image's forward-only `migrate` command (startup never migrates), the case-sensitive or binary default collation, and the multi-stage, multi-arch image on a musl base (or jemalloc) with a Node heap cap. Also `docker/` Compose running MariaDB 12.3 for dev and tests, the CI image build, and verifying `/healthz` 200/503 against a real MariaDB.
+  evidence: Split from Story 1.2 at the user's request, because it's an independently shippable deliverable that packages the server runtime. 1.2a builds the runtime first (config validation, strict headers and CSP, Pino request logging, `/healthz` with an injected DB pinger, SIGTERM drain) with DB-free tests. 1.2b supplies the real Prisma client and DB behind that pinger.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Test the 10 s drain timeout in `http/main.ts`: when a request is stuck at SIGTERM, the process exits 1 with a fatal `drain timed out` line.
+  evidence: The 1.2a verification-gap review found that removing the timer, or changing its exit code to 0, passes every test. A test needs an injectable timeout or a spawn test longer than 10 s, which fits 1.2b's real-DB drain work.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Verify that `apps/server`'s `start` script (`node src/http/main.ts`) boots, through the 1.2b image entrypoint or CI.
+  evidence: The 1.2a spawn tests run `main.ts` by file path, so a wrong path in the script would pass the suite.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: When 1.2b implements `Db.ping` with the Prisma pool, make sure pings that time out don't accumulate. Make them single-flight or abortable, or rely on driver timeouts.
+  evidence: Unverified, medium if true. `/healthz` stops waiting on a ping after 2 s, but the ping keeps running. To settle it, check whether a hung MariaDB ping holds one of the ~5 pool connections past the driver's query and connect timeouts.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Set the Node HTTP server's `keepAliveTimeout` and `headersTimeout` above Traefik's backend idle timeout.
+  evidence: Unverified, medium if true. Node's 5 s keep-alive default is shorter than Traefik's 90 s backend `idleConnTimeout`, which can cause intermittent 502s when the proxy reuses a socket Node has closed. To settle it, check against the deployed Traefik settings in 1.2b.
+- source_spec: none
+  summary: Story 1.2c, the container image. It is a multi-stage, multi-arch Dockerfile on a musl base (or with jemalloc) with a Node heap cap. Its entrypoint runs the server or the `migrate` command. The image is built in CI. It also absorbs these 1.2a deferrals: verify the `start` script boots, test the 10 s drain-timeout exit 1, and tune `keepAliveTimeout`/`headersTimeout` for Traefik.
+  evidence: Split from Story 1.2b at the user's request, because it can be shipped on its own. It packages 1.2b's server and `migrate` command, so 1.2b's DB delivery (Prisma setup, real `Db` pool, `migrate`, MariaDB Compose, real `/healthz`) comes first.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Keep table collation binary in Prisma migrations. Prisma's MySQL `CREATE TABLE` emits `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`, which overrides 1.2b's `utf8mb4_bin` database default. Stories 1.5/1.6 must edit generated table migrations to `utf8mb4_bin`, or add a check that rejects any other `COLLATE` under `prisma/migrations/**`.
+  evidence: The 1.2b blind review found it. `0_init` sets only the database default, so the AD-11 and AD-16 case-sensitivity guarantee would silently fail for the first models. Story 1.3's `Bob`/`bob` collation test catches it at the table level.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Automate the real-DB checks in the Story 1.3 harness. They cover `createDb().ping()` returning true, `migrate` exiting 0 on two runs in a row, and `@@collation_database` being `utf8mb4_bin`.
+  evidence: The 1.2b verification-gap review found these covered only by the manual pre-commit check. CI stays DB-free until 1.3, at the user's decision.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2b-db-delivery.md`
+  summary: Resolved. 1.2b settles 1.2a's ping pile-up item with a single-flight `ping` capped at 5 s. The image, multi-arch and CI-build scope of the original 1.2b entry, and the `keepAliveTimeout` item, now belong to Story 1.2c.
+  evidence: See `spec-1-2b-db-delivery.md` (Design Notes and Review Triage Log) and the 1.2c entry above.
