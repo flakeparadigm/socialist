@@ -1,8 +1,8 @@
-// NOTE: This file exists only to help Vetur understand the project structure
 {
-  "extends": "./ui/tsconfig.json",
-  "exclude": [
-    "node_modules",
-    "ui/node_modules"
-  ]
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["vitest.config.ts", "tooling/**/*.ts", "apps/web/vite.config.ts"],
+  "exclude": ["tooling/lint-fixtures/**"]
 }

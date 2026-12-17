@@ -1,0 +1,9 @@
+{
+  "name": "@socialist/web",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "browserslist-to-esbuild": "catalog:",
+    "vite": "catalog:"
+  }
+}

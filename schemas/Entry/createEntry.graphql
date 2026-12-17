@@ -1,5 +1,0 @@
-mutation CreateNewEntry($entry: EntryInput) {
-  createEntry(entry: $entry) {
-    id
-  }
-}

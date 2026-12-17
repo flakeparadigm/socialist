@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "jsPlugins": ["./tooling/oxlint-plugin-socialist/index.ts"],
+  "rules": {
+    "react/no-danger": "error",
+    "socialist/boundaries": [
+      "error",
+      {
+        "server": {
+          "http": ["graphql", "auth", "services", "data/system"],
+          "graphql": ["services", "data"],
+          "services": [
+            { "module": "auth", "files": ["index.ts", "verifyPassword.ts"] },
+            "data",
+            "data/system",
+            "policy",
+            "previews",
+            "media"
+          ],
+          "auth": ["data/system"],
+          "previews": ["fetch", "media", "data", "data/system"],
+          "data": ["policy"],
+          "data/system": ["policy"],
+          "policy": [],
+          "fetch": [],
+          "media": [],
+          "core": [],
+          "cli": ["auth", "data/system"]
+        },
+        "web": {
+          "routes": ["features", "relay", "ui", "theme"],
+          "features": ["relay", "ui", "theme"],
+          "relay": [],
+          "ui": ["theme"],
+          "theme": []
+        },
+        "prisma": {
+          "packages": ["@prisma/*", "prisma"],
+          "paths": ["apps/server/src/data/generated/**"],
+          "allowIn": ["data", "data/system"]
+        },
+        "banned": [
+          {
+            "packages": ["metascraper-*", "@metascraper/helpers"],
+            "allowIn": ["apps/server/src/previews/metascraper.ts"],
+            "ad": "AD-14"
+          }
+        ]
+      }
+    ]
+  },
+  "ignorePatterns": ["_bmad/**", "_bmad-output/**", ".claude/**", ".agents/**", ".bmad-loop/**"]
+}

@@ -1,0 +1,59 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Only these dependencies may run install/build scripts.
+allowBuilds:
+  sharp: true
+  re2: true
+
+# The Stack table (ARCHITECTURE-SPINE.md › Stack). Packages reference these with `catalog:`.
+# `~` ranges accept patch releases only; pnpm-lock.yaml still fixes the installed version,
+# and `pnpm update` moves it within the range. Prisma and guarded-fetch stay exact.
+catalog:
+  # Language and UI
+  typescript: "~7.0.2"
+  react: "~19.3.1"
+  react-dom: "~19.3.1"
+  vite: "~8.4.4"
+  "@vitejs/plugin-react": "~6.3.1"
+  vite-plugin-relay: "~2.2.1"
+  react-relay: "~21.0.1"
+  relay-compiler: "~21.0.1"
+  "@tanstack/react-router": "~1.171.0"
+  "@tanstack/router-plugin": "~1.170.1"
+  "@mantine/core": "~9.9.1"
+  "@mantine/notifications": "~9.9.1"
+  vite-plugin-pwa: "~2.0.0"
+  # Server
+  hono: "~5.0.3"
+  "@hono/node-server": "~2.1.13"
+  graphql-yoga: "~6.2.0"
+  "@graphql-yoga/plugin-csrf-prevention": "~4.2.0"
+  "@escape.tech/graphql-armor": "~3.2.1"
+  "@graphql-codegen/cli": "~8.0.0"
+  "@graphql-codegen/typescript-resolvers": "~7.0.1"
+  graphql-relay: "~0.11.0"
+  better-auth: "~1.7.30"
+  prisma: 7.10.1 # exact, with its client and adapter (Stack: "not 8")
+  "@prisma/client": 7.10.1
+  "@prisma/adapter-mariadb": 7.10.1
+  guarded-fetch: 0.3.0 # exact: AD-14
+  metascraper: "~6.0.7"
+  metascraper-title: "~6.0.8"
+  metascraper-image: "~6.0.8"
+  sharp: "~0.35.6"
+  pino: "~10.4.0"
+  # Testing
+  vitest: "~5.1.2"
+  "@testing-library/react": "~16.3.3"
+  "@playwright/test": "~1.66.0"
+  # Lint and format
+  oxlint: "~1.98.0"
+  oxfmt: "~0.83.0"
+  "@oxlint/plugins": "~1.98.0"
+  # Tool-only extras
+  "@vitest/coverage-v8": "~5.1.2"
+  "@types/node": "~26.6.12"
+  browserslist: "~4.29.6"
+  browserslist-to-esbuild: "~2.1.1"

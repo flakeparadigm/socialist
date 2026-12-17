@@ -1,0 +1,313 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SociaList - key screen: List page (final)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Key screen: List page, final =====
+   Governing spine sections (the spines win over this mock):
+   EXPERIENCE.md
+     - Foundation > Read privacy
+     - Information Architecture > ⋮ and avatar menus (by role): Item ⋮ order Mark read/unread · Archive · Edit · Delete
+     - Component Patterns: Item card; Unread dot + title line (Owner, Unread); Item title (Contributor); Done checkbox;
+       Link preview; Reaction chip; Reaction picker (add-reaction button only); Who-reacted; Item ⋮; Page header;
+       User name link; Toast
+     - State Patterns: Unread (Owner); Read; Done; Contributor view; Sort order
+     - Voice and Tone > Success toasts S5 "Tucked away 📦" + Undo
+     - Motion (note only: Mark Read ~400ms, Done 600-800ms, Archive ~300ms; nothing animates in this static mock)
+     - Accessibility Floor (accessible names, visually hidden "Unread" / "Done" / "Not done", no nested interactives)
+   DESIGN.md
+     - Colors (role table, Hover and disabled, Contrast), Typography, Layout & Spacing (Item card anatomy,
+       targets), Elevation & Depth (page headers off-card), Shapes, Components table
+   Visual baseline: mockups/depth-directions-3.html (Cards, Nunito, off-card page header), updated to the final spec.
+
+   New contrast pairs computed for this mock (WCAG 2.x):
+     dimmed #7A565C on card-hover #FDF4F1 = 5.85 (text)       reaction-border #8A6A70 vs card-hover = 4.43 (UI)
+     ink #481D24 on card-hover = 13.13 (text)                 Tooltip white on #2A1015 (gray-9) = 17.75 (build-notes)
+     menu ink on white = 14.22 · menu Delete #C5283D on white = 5.61 (DESIGN table)
+     toast Undo label/border = toast foreground on success: 6.88 light / 8.54 dark (DESIGN table)
+*/
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif,"Apple Color Emoji","Segoe UI Emoji";background:#ECECEC;color:#222;padding:24px}
+h1{margin:0 0 6px;font-size:22px}
+.sec{background:#fff;border-radius:14px;padding:18px 20px 24px;margin:22px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);width:fit-content;max-width:100%}
+.sec>h2{margin:0 0 4px;font-size:18px}.sec>p{max-width:980px;line-height:1.5;margin:4px 0;color:#333;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;align-items:flex-start}
+.lab{font-size:12px;font-weight:700;color:#555;margin:0 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- tokens (DESIGN.md frontmatter, light + -dark twins) ---------- */
+.light{--body:#FBE6DF;--surface:#FFFFFF;--border:#F0D5C8;--text:#481D24;--dimmed:#7A565C;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--dotc:#FFC857;--dotring:#481D24;--wash:#FFD2BC;--stripe:#B45638;--uborder:#F3B39E;--done:#8A6A70;--ondone:#FFFFFF;--cbb:#7A565C;--cbbg:#FFFFFF;--link:#255F85;--prev:#FDF4F1;--prevt:#481D24;--danger:#C5283D;--success:#255F85;--onsuccess:#FFFFFF;--prog:#92AFC2;--rxb:#8A6A70;--rxon:#FBE6DF;--rxonb:#B45638;--hov:#FDF4F1;--ovl:#481D2414;--imgA:#F7CCBF;--imgB:#FBE6DF;--shadow:0 1px 2px rgba(72,29,36,.10),0 2px 8px rgba(72,29,36,.07);--chrome:#E4E0DE;--chromet:#555}
+.dark{--body:#2A1015;--surface:#3A1A20;--border:#5A2E36;--text:#FBEDE6;--dimmed:#CDAFAF;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--dotc:#FFC857;--dotring:#481D24;--wash:#5C2A20;--stripe:#EE9477;--uborder:#7A3A2A;--done:#A88C8F;--ondone:#2A1015;--cbb:#CDAFAF;--cbbg:#3A1A20;--link:#8CC0E6;--prev:#45222A;--prevt:#FBEDE6;--danger:#F27A88;--success:#8CC0E6;--onsuccess:#10202C;--prog:#4E7089;--rxb:#A88C8F;--rxon:#3A1A20;--rxonb:#EE9477;--hov:#45222A;--ovl:#FBEDE614;--imgA:#5A2E36;--imgB:#45222A;--shadow:0 1px 2px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.30);--chrome:#2B2B2B;--chromet:#bbb}
+
+/* ---------- icons (inline SVG approximations of Phosphor) ---------- */
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+svg.i.b{stroke-width:24}
+svg.i .f{fill:currentColor;stroke:none}
+
+/* ---------- frames ---------- */
+.frame{background:var(--body);color:var(--text);position:relative;overflow:hidden;font-size:14px;line-height:1.4}
+.phone{width:375px;border:6px solid #111;border-radius:22px}
+.phone.tall{min-height:740px}.phone.mid{min-height:520px}
+.desk{width:1024px;min-height:640px;border:1px solid #9a9a9a;border-radius:8px}
+.chrome{height:30px;background:var(--chrome);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px;color:var(--chromet)}
+.chrome i.d{width:11px;height:11px;border-radius:50%;background:#c9c9c9;display:inline-block}
+.chrome .url{margin-left:14px;background:rgba(127,127,127,.18);border-radius:4px;padding:2px 10px;flex:1;max-width:420px}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;gap:4px;background:var(--bar);padding:0 8px;height:56px}
+.wm{font-size:20px;font-weight:900;color:var(--wm);letter-spacing:-.4px;margin:0 6px 0 4px;white-space:nowrap;text-decoration:none}
+.desk .bar{padding:0 16px;height:60px}
+.desk .wm{font-size:22px;padding-right:16px;margin-right:6px;border-right:1px solid rgba(72,29,36,.35)}
+.nav{display:flex;gap:2px}
+.nv{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 8px;border-radius:4px;color:var(--wm);text-decoration:none;font-weight:700;font-size:14px}
+.nv svg{font-size:22px}.desk .nv svg{font-size:18px}.desk .nv{height:36px;padding:0 10px}
+.nv.on{box-shadow:inset 0 -3px 0 var(--wm)}
+.phone .nv .lb,.phone .add .lb{display:none}
+.sp{flex:1}
+.add{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:4px;background:var(--addbg);color:var(--addtext);font-weight:700;font-size:14px;border:0}
+.add svg{font-size:16px}
+.phone .add{width:40px;height:40px;padding:0;justify-content:center}.phone .add svg{font-size:20px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--addbg);color:var(--addtext);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-left:6px;flex:none}
+
+/* ---------- page + header (off-card, no divider) ---------- */
+.main{padding:8px 8px 120px}
+.desk .main{max-width:720px;margin:0 auto;padding:20px 0 120px}
+.hd{display:flex;align-items:flex-start;gap:4px;padding:10px 0 8px 8px;margin-bottom:4px}
+.desk .hd{padding:6px 0 10px 0}
+.h{font-size:22px;font-weight:900;letter-spacing:-.2px;line-height:1.25}
+.by{font-size:14px;color:var(--dimmed)}
+.ul{color:var(--text);font-weight:600;text-decoration:none}
+.ul:hover,.ul.hv{text-decoration:underline}
+.grow{flex:1;min-width:0}
+.ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--dimmed);font-size:20px;flex:none;background:none;border:0;padding:0}
+.desk .ib{width:32px;height:32px;font-size:18px}
+.ib.open{background:var(--ovl)}
+
+/* ---------- card stack ---------- */
+.stack>*{margin-bottom:6px}.desk .stack>*{margin-bottom:8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);overflow:visible}
+.card.hover{background:var(--hov)}
+.item{display:flex;gap:2px;position:relative;padding:4px 4px 8px 6px}
+.item.nomenu{padding-right:12px}
+.item.unr{background:var(--wash);border-color:var(--uborder);border-left:4px solid var(--stripe);padding-left:3px}
+.cbw{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.desk .cbw{width:32px;height:32px;margin-top:2px}
+.cbw.ro{cursor:default}
+.cb{width:20px;height:20px;border:2px solid var(--cbb);border-radius:4px;background:var(--cbbg);display:flex;align-items:center;justify-content:center;font-size:13px}
+.cb.on{background:var(--done);border-color:var(--done);color:var(--ondone)}
+.it{flex:1;min-width:0;padding-top:8px}
+.desk .it{padding-top:6px}
+.tl{display:flex;align-items:flex-start;min-height:24px}
+/* text-only unread: the whole dot + title line is one "Mark read" button */
+.tlb{display:flex;align-items:flex-start;border:0;background:none;padding:0;margin:0;text-align:left;width:100%;color:var(--text)}
+.dotb{width:28px;height:28px;margin:-3px 0 -4px -8px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;flex:none}
+.tlb .dotb{cursor:inherit}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--dotc);box-shadow:0 0 0 1.5px var(--dotring)}
+.ttl{font-weight:700;color:var(--text);text-decoration:none;font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+a.ttl:hover{text-decoration:underline}
+.url{color:var(--link);font-size:12px;text-decoration:underline;text-underline-offset:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.meta{color:var(--dimmed);font-size:12px;margin-top:3px}
+.done .ttl{text-decoration:line-through;color:var(--dimmed);font-weight:400}
+.prev{display:flex;gap:10px;align-items:center;background:var(--prev);border:1px solid var(--border);border-radius:4px;padding:6px;margin:6px 0 2px;max-width:440px;text-decoration:none;color:var(--prevt)}
+.img{width:76px;height:50px;border-radius:4px;flex:none;background:repeating-linear-gradient(45deg,var(--imgA) 0 6px,var(--imgB) 6px 12px);display:flex;align-items:center;justify-content:center;color:var(--dimmed);font-size:22px}
+.desk .img{width:104px;height:64px}
+.pt{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps{font-size:12px;color:var(--dimmed)}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.r{height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1px solid var(--rxb);border-radius:4px;background:transparent;color:var(--text);font-size:14px;position:relative;-webkit-touch-callout:none;user-select:none}
+.r .e{font-size:16px;line-height:1}
+.r.on{background:var(--rxon);border-color:var(--rxonb);box-shadow:inset 0 0 0 1px var(--rxonb);font-weight:800}
+.r.addr{border-style:dashed;color:var(--dimmed);padding:0 6px;gap:1px}.r.addr .s1{font-size:17px}.r.addr .s2{font-size:10px}
+
+/* ---------- Mantine Menu (Item ⋮) ---------- */
+.menu{position:absolute;top:40px;right:6px;width:176px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:4px;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.05),0 10px 15px -5px rgba(0,0,0,.05),0 7px 7px -5px rgba(0,0,0,.04)}
+.mi{display:flex;align-items:center;width:100%;min-height:36px;padding:0 12px;border:0;background:none;border-radius:4px;font-size:14px;color:var(--text);text-align:left}
+.mi.hv{background:var(--ovl)}
+.mi.dg{color:var(--danger)}
+.mdiv{height:1px;background:var(--border);margin:4px 0}
+
+/* ---------- Mantine Tooltip (who-reacted) ---------- */
+.tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#2A1015;color:#FFFFFF;font-size:14px;font-weight:400;line-height:1.3;padding:5px 10px;border-radius:4px;white-space:nowrap;z-index:6}
+.tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#2A1015}
+
+/* ---------- Toast (Mantine Notification, success) ---------- */
+.toast{position:absolute;right:16px;bottom:16px;width:440px;max-width:calc(100% - 32px);background:var(--success);color:var(--onsuccess);border-radius:4px;padding:8px 4px 11px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.28);overflow:hidden;font-weight:700;font-size:14px}
+.phone .toast{left:16px;right:16px;width:auto}
+.toast .ti{font-size:22px}
+.toast .ti .ck{stroke:var(--success)}
+.toast .ib{color:var(--onsuccess)}
+.toast .undo{height:30px;padding:0 10px;border:1px solid var(--onsuccess);border-radius:4px;background:transparent;color:var(--onsuccess);font-weight:700;font-size:14px;flex:none}
+.toast .pb{position:absolute;left:0;bottom:0;height:3px;width:58%;background:var(--prog)}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-list" viewBox="0 0 256 256"><path d="M128 128h88M128 64h88M128 192h88M40 64l16 16 32-32M40 128l16 16 32-32M40 192l16 16 32-32"/></symbol>
+<symbol id="i-users" viewBox="0 0 256 256"><circle cx="88" cy="108" r="52"/><path d="M16 197a88 88 0 0 1 144 0"/><path d="M155 61a52 52 0 1 1 13 99"/><path d="M168 160a88 88 0 0 1 72 37"/></symbol>
+<symbol id="i-lock" viewBox="0 0 256 256"><rect x="40" y="88" width="176" height="128" rx="8"/><path d="M88 88V56a40 40 0 0 1 80 0v32"/><circle class="f" cx="128" cy="152" r="12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 256 256"><path d="M40 128h176M128 40v176"/></symbol>
+<symbol id="i-dots" viewBox="0 0 256 256"><circle class="f" cx="128" cy="60" r="18"/><circle class="f" cx="128" cy="128" r="18"/><circle class="f" cx="128" cy="196" r="18"/></symbol>
+<symbol id="i-users3" viewBox="0 0 256 256"><circle cx="128" cy="140" r="40"/><path d="M72 216a64 64 0 0 1 112 0"/><circle cx="64" cy="84" r="28"/><path d="M16 160a56 56 0 0 1 72-28"/><circle cx="192" cy="84" r="28"/><path d="M240 160a56 56 0 0 0-72-28"/></symbol>
+<symbol id="i-eyeslash" viewBox="0 0 256 256"><path d="M48 40l160 176"/><path d="M154 157a40 40 0 0 1-53-58"/><path d="M74 69C33 92 16 128 16 128s32 72 112 72a118 118 0 0 0 54-13"/><path d="M209 166c22-19 31-38 31-38s-32-72-112-72a131 131 0 0 0-20 2"/></symbol>
+<symbol id="i-smiley" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"/><circle class="f" cx="92" cy="108" r="12"/><circle class="f" cx="164" cy="108" r="12"/><path d="M80 152a56 56 0 0 0 96 0"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path d="M40 144l56 56L224 72"/></symbol>
+<symbol id="i-checkcircle" viewBox="0 0 256 256"><circle class="f" cx="128" cy="128" r="104"/><path class="ck" d="M84 132l30 30 60-60" stroke-width="20"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M200 56L56 200M200 200L56 56"/></symbol>
+<symbol id="i-image" viewBox="0 0 256 256"><rect x="32" y="48" width="192" height="160" rx="8"/><circle class="f" cx="156" cy="100" r="12"/><path d="M32 168l56-56 64 64 32-32 40 40"/></symbol>
+</defs></svg>
+
+<h1>SociaList key screen: List page (final)</h1>
+
+<!-- ================= 1. Owner view ================= -->
+<section class="sec">
+<h2>1. Owner view: Bob on "Alice's party" (Shared-open)</h2>
+<p>Sort: Unread → Not-done → Done → newest. Alice's unread link Item (dot is its own "Mark read" button, title / URL / preview are one link) · Carol's unread text-only Item (the whole dot + title line is the "Mark read" button) · Dana's Read, not-done Item with Bob's selected 😹 chip and Carol's 😻 · Dana's Done "Balloons".</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Light · Owner</p>
+<div class="frame phone tall light">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div><button class="ib" aria-label="Shared: friends see all items" title="Shared: friends see all items"><svg class="i"><use href="#i-users3"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Cat discovers keyboard"><span class="cb"></span></label><div class="it"><div class="tl"><button class="dotb" aria-label="Mark read"><span class="dot"></span></button><a class="ttl" href="#">Cat discovers keyboard<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">bsky.app/profile/alice.bsky.social/post/3kq…</a><a class="prev" href="#"><span class="img"><svg class="i"><use href="#i-image"/></svg></span><span style="min-width:0"><span class="pt">Cat discovers keyboard, writes 400 pages of &ldquo;ffffffff&rdquo; 😹</span><span class="ps">bsky.app</span></span></a>
+ <div class="meta">Added by <a class="ul" href="#">Alice</a> · 12m</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Bring gift for Alice to party"><span class="cb"></span></label><div class="it"><button class="tl tlb" aria-label="Mark read: Bring gift for Alice to party"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></button>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card"><label class="cbw" aria-label="Done: Party hats"><span class="cb"></span></label><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r on" aria-label="😹 2: Alice, you"><span class="e">😹</span>2</button><button class="r" aria-label="😻 1: Carol"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card done"><label class="cbw" aria-label="Done: Balloons"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></label><div class="it"><div class="tl"><span class="ttl">Balloons</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 2d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+</div></main></div></div>
+
+<div><p class="lab">Phone 375 · Dark · Owner</p>
+<div class="frame phone tall dark">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div><button class="ib" aria-label="Shared: friends see all items" title="Shared: friends see all items"><svg class="i"><use href="#i-users3"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Cat discovers keyboard"><span class="cb"></span></label><div class="it"><div class="tl"><button class="dotb" aria-label="Mark read"><span class="dot"></span></button><a class="ttl" href="#">Cat discovers keyboard<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">bsky.app/profile/alice.bsky.social/post/3kq…</a><a class="prev" href="#"><span class="img"><svg class="i"><use href="#i-image"/></svg></span><span style="min-width:0"><span class="pt">Cat discovers keyboard, writes 400 pages of &ldquo;ffffffff&rdquo; 😹</span><span class="ps">bsky.app</span></span></a>
+ <div class="meta">Added by <a class="ul" href="#">Alice</a> · 12m</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Bring gift for Alice to party"><span class="cb"></span></label><div class="it"><button class="tl tlb" aria-label="Mark read: Bring gift for Alice to party"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></button>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card"><label class="cbw" aria-label="Done: Party hats"><span class="cb"></span></label><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r on" aria-label="😹 2: Alice, you"><span class="e">😹</span>2</button><button class="r" aria-label="😻 1: Carol"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card done"><label class="cbw" aria-label="Done: Balloons"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></label><div class="it"><div class="tl"><span class="ttl">Balloons</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 2d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+</div></main></div></div>
+</div></section>
+
+<!-- ================= 2. Item ⋮ menu open ================= -->
+<section class="sec">
+<h2>2. Item ⋮ open: Owner who is also the author</h2>
+<p>Bob's own Read, Done link Item "Concert tickets" on List A (UJ-9). Order: Mark unread · Archive · Edit · then a divider and Delete in the danger colour. Mantine Menu on the card surface.</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Light · Owner + author</p>
+<div class="frame phone mid light">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">List A</div><div class="by">By me</div></div><button class="ib" aria-label="Private" title="Private"><svg class="i"><use href="#i-eyeslash"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card done" style="z-index:2"><label class="cbw" aria-label="Done: Concert tickets"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></label><div class="it"><div class="tl"><a class="ttl" href="#">Concert tickets<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">tickets.example.com/concert</a>
+ <div class="meta">Added by <a class="ul" href="#">Bob</a> · 3d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib open" aria-label="Item menu" aria-expanded="true"><svg class="i b"><use href="#i-dots"/></svg></button>
+  <div class="menu" role="menu"><button class="mi" role="menuitem">Mark unread</button><button class="mi" role="menuitem">Archive</button><button class="mi" role="menuitem">Edit</button><div class="mdiv" role="separator"></div><button class="mi dg" role="menuitem">Delete</button></div>
+ </div>
+</div></main></div></div>
+</div></section>
+
+<!-- ================= 3. Contributor view ================= -->
+<section class="sec">
+<h2>3. Contributor view: Carol on Bob's "Alice's party"</h2>
+<p>No dot, wash or stripe (Read privacy). Sort Not-done → Done → newest. Done checkbox read-only in both states (no hover, not focusable; "Done" / "Not done" announced). No Visibility icon or List ⋮. Item ⋮ (Edit · Delete) only on Carol's own Item; other cards have no ⋮ and reserve no space. Carol's own 😻 is selected; counts only, no who-reacted.</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Light · Contributor</p>
+<div class="frame phone tall light">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Carol, account menu">C</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By <a class="ul" href="#">Bob</a></div></div></div>
+<div class="stack">
+ <div class="item card nomenu"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><a class="ttl" href="#">Cat discovers keyboard<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">bsky.app/profile/alice.bsky.social/post/3kq…</a><a class="prev" href="#"><span class="img"><svg class="i"><use href="#i-image"/></svg></span><span style="min-width:0"><span class="pt">Cat discovers keyboard, writes 400 pages of &ldquo;ffffffff&rdquo; 😹</span><span class="ps">bsky.app</span></span></a>
+ <div class="meta">Added by <a class="ul" href="#">Alice</a> · 12m</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+ <div class="item card"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><span class="ttl">Bring gift for Alice to party</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card nomenu"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r" aria-label="😹 2"><span class="e">😹</span>2</button><button class="r on" aria-label="😻 1, you reacted"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+ <div class="item card done nomenu"><span class="cbw ro"><span class="cb on" aria-hidden="true"><svg class="i b"><use href="#i-check"/></svg></span><span class="sr">Done</span></span><div class="it"><div class="tl"><span class="ttl">Balloons</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 2d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+</div></main></div></div>
+
+<div><p class="lab">Phone 375 · Dark · Contributor</p>
+<div class="frame phone tall dark">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Carol, account menu">C</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By <a class="ul" href="#">Bob</a></div></div></div>
+<div class="stack">
+ <div class="item card nomenu"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><a class="ttl" href="#">Cat discovers keyboard<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">bsky.app/profile/alice.bsky.social/post/3kq…</a><a class="prev" href="#"><span class="img"><svg class="i"><use href="#i-image"/></svg></span><span style="min-width:0"><span class="pt">Cat discovers keyboard, writes 400 pages of &ldquo;ffffffff&rdquo; 😹</span><span class="ps">bsky.app</span></span></a>
+ <div class="meta">Added by <a class="ul" href="#">Alice</a> · 12m</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+ <div class="item card"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><span class="ttl">Bring gift for Alice to party</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card nomenu"><span class="cbw ro"><span class="cb" aria-hidden="true"></span><span class="sr">Not done</span></span><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r" aria-label="😹 2"><span class="e">😹</span>2</button><button class="r on" aria-label="😻 1, you reacted"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+ <div class="item card done nomenu"><span class="cbw ro"><span class="cb on" aria-hidden="true"><svg class="i b"><use href="#i-check"/></svg></span><span class="sr">Done</span></span><div class="it"><div class="tl"><span class="ttl">Balloons</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 2d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div></div>
+</div></main></div></div>
+</div></section>
+
+<!-- ================= 4. Desktop Owner view ================= -->
+<section class="sec">
+<h2>4. Desktop 1024 · Light · Owner view</h2>
+<p>Pointer is over the 😹 chip on Dana's "Party hats": the card shows the hover tint (<code>card-hover</code>) and the who-reacted Tooltip lists names (Owner only). Nav icon + label, Add item with label, 32px targets, 720px column.</p>
+<div class="row">
+<div><p class="lab">Desktop 1024 · Light · Owner · hover + who-reacted</p>
+<div class="frame desk light">
+<div class="chrome"><i class="d"></i><i class="d"></i><i class="d"></i><span class="url">socialist.home/lists/alices-party</span></div>
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div><button class="ib" aria-label="Shared: friends see all items" title="Shared: friends see all items"><svg class="i"><use href="#i-users3"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Cat discovers keyboard"><span class="cb"></span></label><div class="it"><div class="tl"><button class="dotb" aria-label="Mark read"><span class="dot"></span></button><a class="ttl" href="#">Cat discovers keyboard<span class="sr"> (opens in new tab)</span></a></div><a class="url" href="#">bsky.app/profile/alice.bsky.social/post/3kq…</a><a class="prev" href="#"><span class="img"><svg class="i"><use href="#i-image"/></svg></span><span style="min-width:0"><span class="pt">Cat discovers keyboard, writes 400 pages of &ldquo;ffffffff&rdquo; 😹</span><span class="ps">bsky.app</span></span></a>
+ <div class="meta">Added by <a class="ul" href="#">Alice</a> · 12m</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Bring gift for Alice to party"><span class="cb"></span></label><div class="it"><button class="tl tlb" aria-label="Mark read: Bring gift for Alice to party"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></button>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card hover"><label class="cbw" aria-label="Done: Party hats"><span class="cb"></span></label><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r on" aria-label="😹 2: Alice, you"><span class="e">😹</span>2<span class="tip" role="tooltip">Alice, you</span></button><button class="r" aria-label="😻 1: Carol"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card done"><label class="cbw" aria-label="Done: Balloons"><span class="cb on"><svg class="i b"><use href="#i-check"/></svg></span></label><div class="it"><div class="tl"><span class="ttl">Balloons</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 2d</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+</div></main></div></div>
+</div></section>
+
+<!-- ================= 5. Archive toast ================= -->
+<section class="sec">
+<h2>5. Toast S5 "Tucked away 📦" + Undo</h2>
+<p>Bob archived "Balloons" from its Item ⋮; the card has exited and the stack closed up. Success toast (<code>toast-success</code>): check-circle icon, bold text, Undo, close, auto-close progress line (foreground at 50% over the fill). Phone: Mantine's default container, 16px inset, full width (on desktop the same toast sits bottom-right, max 440px).</p>
+<div class="row">
+<div><p class="lab">Phone 375 · Light · Owner · after Archive</p>
+<div class="frame phone mid light">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div><button class="ib" aria-label="Shared: friends see all items"><svg class="i"><use href="#i-users3"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Bring gift for Alice to party"><span class="cb"></span></label><div class="it"><button class="tl tlb" aria-label="Mark read: Bring gift for Alice to party"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></button>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card"><label class="cbw" aria-label="Done: Party hats"><span class="cb"></span></label><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r on" aria-label="😹 2: Alice, you"><span class="e">😹</span>2</button><button class="r" aria-label="😻 1: Carol"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+</div></main>
+<div class="toast" role="status"><svg class="i ti"><use href="#i-checkcircle"/></svg><span class="grow">Tucked away 📦</span><button class="undo">Undo</button><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="pb"></span></div>
+</div></div>
+
+<div><p class="lab">Phone 375 · Dark · Owner · after Archive</p>
+<div class="frame phone mid dark">
+<header class="bar"><a class="wm" href="#">SociaList</a><nav class="nav"><a class="nv on" href="#" aria-label="Lists" aria-current="page"><svg class="i"><use href="#i-list"/></svg><span class="lb">Lists</span></a><a class="nv" href="#" aria-label="Friends"><svg class="i"><use href="#i-users"/></svg><span class="lb">Friends</span></a></nav><span class="sp"></span><button class="add" aria-label="Add item"><svg class="i b"><use href="#i-plus"/></svg><span class="lb">Add item</span></button><span class="av" aria-label="Bob, account menu">B</span></header>
+<main class="main">
+<div class="hd"><div class="grow"><div class="h">Alice's party</div><div class="by">By me</div></div><button class="ib" aria-label="Shared: friends see all items"><svg class="i"><use href="#i-users3"/></svg></button><button class="ib" aria-label="List menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+<div class="stack">
+ <div class="item card unr"><span class="sr">Unread</span><label class="cbw" aria-label="Done: Bring gift for Alice to party"><span class="cb"></span></label><div class="it"><button class="tl tlb" aria-label="Mark read: Bring gift for Alice to party"><span class="dotb"><span class="dot"></span></span><span class="ttl">Bring gift for Alice to party</span></button>
+ <div class="meta">Added by <a class="ul" href="#">Carol</a> · 1h</div><div class="rx"><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+ <div class="item card"><label class="cbw" aria-label="Done: Party hats"><span class="cb"></span></label><div class="it"><div class="tl"><span class="ttl">Party hats</span></div>
+ <div class="meta">Added by <a class="ul" href="#">Dana</a> · 1d</div><div class="rx"><button class="r on" aria-label="😹 2: Alice, you"><span class="e">😹</span>2</button><button class="r" aria-label="😻 1: Carol"><span class="e">😻</span>1</button><button class="r addr" aria-label="Add reaction"><svg class="i s1"><use href="#i-smiley"/></svg><svg class="i b s2"><use href="#i-plus"/></svg></button></div></div><button class="ib" aria-label="Item menu"><svg class="i b"><use href="#i-dots"/></svg></button></div>
+</div></main>
+<div class="toast" role="status"><svg class="i ti"><use href="#i-checkcircle"/></svg><span class="grow">Tucked away 📦</span><button class="undo">Undo</button><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="pb"></span></div>
+</div></div>
+</div></section>
+</body></html>

@@ -139,3 +139,18 @@ public/
 .dynamodb/
 
 # End of https://www.gitignore.io/api/node,macos,linux
+
+_bmad/
+.claude/skills/bmad-*
+.claude/skills/bmod-*
+.claude/settings.json
+.agents/skills/bmad-*
+.agents/skills/bmod-*
+.cc-writes/
+_bmad-output/**/.working
+_bmad-output/**/reconcile-*.md
+_bmad-output/**/review-*.md
+.bmad-loop/runs/
+.bmad-loop/cache/
+.bmad-loop/policy.toml
+_bmad/render/

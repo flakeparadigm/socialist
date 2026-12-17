@@ -1,0 +1,619 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SociaList - typography round 1</title>
+<!-- Google Fonts (all SIL OFL 1.1), one request for every option:
+     https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka:wght@600&family=Figtree:wght@400;600;700&family=Outfit:wght@400;600;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Lilita+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka:wght@600&family=Figtree:wght@400;600;700&family=Outfit:wght@400;600;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Lilita+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Orange Peel tokens lifted from color-themes-4.html (Option A Flush). Mantine radius sm = 4px. Unread rows radius 0.
+   Gold unread dot (#FFC857, bordeaux ring) restored on the title line per later decision. */
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#ECECEC;color:#222;padding:24px}
+h1{margin:0 0 4px}.intro{max-width:1100px;color:#444;line-height:1.45}.intro li{margin:2px 0}
+.warn{background:#FFF4E5;border-left:4px solid #E9724C;border-radius:6px;padding:8px 10px}
+.var{background:#fff;border-radius:14px;padding:20px;margin:28px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.var h2{margin:0 0 4px}.reg{font-style:italic;margin:4px 0 8px;color:#444}
+.meta-t{border-collapse:collapse;font-size:12px;margin:6px 0 10px}.meta-t th{text-align:left;padding:2px 12px 2px 0;color:#666;font-weight:600;vertical-align:top;white-space:nowrap}.meta-t td{padding:2px 0}.meta-t code{font-size:11px;word-break:break-all}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}.row h3{margin:0 0 8px;font-size:14px}
+.side{flex:1;min-width:420px}
+.verd{font-size:12.5px;color:#333;background:#f6f6f6;border-radius:8px;padding:6px 9px;margin:6px 0 14px;max-width:560px}
+
+/* tokens */
+.light{--body:#FBE6DF;--surface:#FFFFFF;--border:#F0D5C8;--text:#481D24;--dimmed:#7A565C;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--unread:#FFC857;--dotring:#481D24;--wash:#FFD2BC;--stripe:#B45638;--washdiv:#F3B39E;--done:#8A6A70;--ondone:#FFFFFF;--cbb:#7A565C;--cbbg:#FFFFFF;--focus:#481D24;--info:#255F85;--prev:#FDF4F1;--prevtext:#481D24;--success:#255F85;--onsuccess:#FFFFFF;--rxb:#8A6A70;--rxon:#FBE6DF;--rxonb:#B45638}
+.dark{--body:#2A1015;--surface:#3A1A20;--border:#5A2E36;--text:#FBEDE6;--dimmed:#CDAFAF;--bar:#E9724C;--wm:#481D24;--addbg:#481D24;--addtext:#FFC857;--unread:#FFC857;--dotring:#481D24;--wash:#5C2A20;--stripe:#EE9477;--washdiv:#7A3A2A;--done:#A88C8F;--ondone:#2A1015;--cbb:#CDAFAF;--cbbg:#3A1A20;--focus:#FBEDE6;--info:#8CC0E6;--prev:#45222A;--prevtext:#FBEDE6;--success:#8CC0E6;--onsuccess:#10202C;--rxb:#A88C8F;--rxon:#3A1A20;--rxonb:#EE9477}
+
+/* wordmark */
+.wm{font-family:var(--fwm);font-weight:var(--wmw);letter-spacing:var(--wmls);color:#481D24;font-size:22px;line-height:1}
+.barbig{background:#E9724C;width:375px;padding:12px;border-radius:4px;margin-bottom:12px}
+
+/* phone */
+.phone{width:375px;background:var(--body);color:var(--text);border-radius:22px;overflow:hidden;border:6px solid #111;position:relative;padding-bottom:64px;font-family:var(--fb);font-size:14px;line-height:1.45}
+.phone .bar{display:flex;align-items:center;gap:8px;padding:12px;background:var(--bar)}
+.phone .sp{flex:1}
+.phone .addbtn{border-radius:4px;padding:7px 11px;font-weight:600;font-size:14px;line-height:1.1;background:var(--addbg);color:var(--addtext)}
+.phone .av{width:28px;height:28px;border-radius:50%;background:var(--addbg);color:var(--addtext);display:flex;align-items:center;justify-content:center}
+.phone .pad{padding:10px}
+.phone .card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:0 12px;overflow:hidden}
+.phone .ch{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;margin:0 -12px;border-bottom:1px solid var(--border)}
+.phone .h{font-family:var(--fh);font-weight:var(--hw);font-size:18px;line-height:1.3}
+.phone .by,.phone .meta{color:var(--dimmed);font-size:12px}
+.phone .nm{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.phone .b{font-weight:var(--bw)}
+.phone .dots{color:var(--dimmed);font-size:18px;line-height:1;padding:0 2px}
+.phone .item{display:flex;gap:9px;align-items:flex-start;position:relative;padding:10px 4px}
+.phone .item::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
+.phone .item:last-child::after{display:none}
+.phone .item.unr{background:var(--wash);margin:0 -12px;padding-left:16px;padding-right:16px}
+.phone .item.unr::before{content:"";position:absolute;top:0;bottom:0;left:0;width:4px;background:var(--stripe)}
+.phone .item.unr::after{left:12px;right:12px}
+.phone .item.unr.nextunr::after{background:var(--washdiv)}
+.phone .cb{width:18px;height:18px;border:1.8px solid var(--cbb);border-radius:4px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--cbbg)}
+.phone .cb.on{background:var(--done);border-color:var(--done);color:var(--ondone)}
+.phone .it{flex:1;min-width:0}.phone .ttl{line-height:1.3;display:flex;align-items:center;gap:6px}
+.phone .dot{width:9px;height:9px;border-radius:50%;background:var(--unread);box-shadow:0 0 0 1.5px var(--dotring);flex:none}
+.phone .done .ttl{text-decoration:line-through;color:var(--dimmed)}
+.phone .lk{color:var(--info);font-size:12px;text-decoration:underline;text-underline-offset:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .prev{display:flex;gap:8px;align-items:center;background:var(--prev);color:var(--prevtext);border:1px solid var(--border);border-radius:4px;padding:6px 8px;margin:6px 0 4px}
+.phone .pv2{min-width:0}
+.phone .fav{width:26px;height:26px;border-radius:4px;background:var(--info);color:var(--prev);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.phone .pt{font-size:12px;font-weight:600}
+.phone .rx{display:flex;gap:5px;margin-top:6px}
+.phone .r{font-size:12px;border:1px solid var(--rxb);border-radius:999px;padding:1px 8px;color:var(--text)}
+.phone .r.on{background:var(--rxon);border-color:var(--rxonb);box-shadow:inset 0 0 0 .5px var(--rxonb);font-weight:700}
+.phone .r.add{color:var(--dimmed)}
+.phone .toast{position:absolute;left:12px;right:12px;bottom:12px;background:var(--success);color:var(--onsuccess);border-radius:4px;padding:10px 12px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.phone .tk{display:inline-flex}
+
+/* icon tiles: wordmark scaled to ~84% of tile width (per-font factor --icf measured in headless Chrome) */
+.tiles{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.tw{display:flex;flex-direction:column;align-items:center;gap:4px}.tw small{font-size:11px;color:#666;max-width:130px;text-align:center}
+.tile{width:var(--t);height:var(--t);border-radius:calc(var(--t) * .22);background:#E9724C;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile span{font-family:var(--fwm);font-weight:var(--wmw);color:#481D24;font-size:calc(var(--t) * var(--icf));line-height:1;white-space:nowrap}
+.tile.zoom{transform:scale(4);transform-origin:bottom center;margin:96px 48px 0}
+
+/* type scale */
+.scales{display:flex;gap:10px;flex-wrap:wrap}
+.scale{flex:1;min-width:360px;background:var(--body);color:var(--text);border-radius:4px;padding:10px 12px;font-family:var(--fb)}
+.scale .s{margin:4px 0;line-height:1.35}.scale i{font-family:ui-monospace,Menlo,monospace;font-style:normal;font-size:10px;color:var(--dimmed);margin-left:6px;white-space:nowrap}
+.scale .h1,.scale .h2,.scale .h3,.scale .h4{font-family:var(--fh);font-weight:var(--hw)}
+.scale .h1{font-size:34px;line-height:1.3}.scale .h2{font-size:26px}.scale .h3{font-size:22px}.scale .h4{font-size:18px}
+.scale .bmd{font-size:16px}.scale .bsm{font-size:14px}.scale .xs{font-size:12px;color:var(--dimmed)}
+.scale .btn{display:inline-block;font-size:14px;font-weight:600;line-height:1;padding:9px 14px;border-radius:4px;background:#E9724C;color:#481D24}
+.scale .btn.sub{background:transparent;color:var(--text);border:1px solid var(--rxb)}
+
+</style></head><body>
+<h1>SociaList: typography, round 1</h1>
+<div class="intro"><p>Six typeface options on the chosen <b>Orange Peel</b> scheme (Option A Flush unread rows, with the gold unread dot on the title line). Colours, spacing and Mantine <code>sm</code> radius (4px) are the same everywhere; only the fonts change.</p>
+<ul><li>Each option shows the wordmark on the orange header, app-icon tiles (wordmark on orange, as decided), a 375px List page in light and dark, and the type scale at Mantine's default sizes (h1 34 / h2 26 / h3 22 / h4 18 / body md 16 / body sm 14 / xs 12 / button sm 14 at 600 weight).</li>
+<li>Option 0 is the Mantine default system font stack. Options 1-5 are free, open-licence (OFL) Google Fonts. Emoji always fall back to the platform emoji font.</li>
+<li>In this page the app-icon tiles are live text. Real icons would be exported as PNGs (or SVGs with the text converted to outlines) from whichever font is chosen.</li></ul>
+<p class="warn"><b>Icon finding (all options):</b> the full 9-letter "SociaList" wordmark can't be read as a 32px favicon in any of these fonts. The letters come out about 3-4px tall. It is borderline at 48px and fine at 160px and up. This is a limit of the word's length, not of the font. Options to decide later: accept a "texture" favicon, or use a short form (e.g. "S" or "SL") for icons at 48px and below.</p></div>
+<!-- Option 0: Mantine default (system stack) | Google Fonts: none (no web fonts) (full URL in head) -->
+<section class="var" style="--fwm:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;;--wmw:700;--wmls:-0.3px;--fh:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;;--hw:700;--fb:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;;--bw:700;--icf:0.2">
+<h2>Option 0: Mantine default (system stack)</h2><p class="reg">Native OS sans: San Francisco on Apple, Segoe UI on Windows, Roboto on Android. Neutral, zero download.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>System stack (Mantine <code>theme.fontFamily</code> default) for wordmark, headings and body</td></tr><tr><th>Licence</th><td>Platform fonts, nothing shipped (SF Pro: Apple licence; Segoe UI: Microsoft; Roboto: Apache-2.0)</td></tr><tr><th>Weights used</th><td>400 body, 600 buttons, 700 headings/wordmark/unread titles</td></tr><tr><th>Google Fonts</th><td><code>none (no web fonts)</code></td></tr><tr><th>Note</th><td>Looks different on every platform, so the wordmark (and so the icon) is not a fixed shape. For the icon a font file would still be needed.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> Letters about 3px tall, so the tile reads as a dark smudge on orange. <b>48px:</b> you can just about make out 'SociaList' up close; it reads as a texture, not a word. 160px: fine.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section><!-- Option 1: Nunito (one family) | Google Fonts: family=Nunito:wght@400;700;800;900 (full URL in head) -->
+<section class="var" style="--fwm:Nunito, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--wmw:900;--wmls:-0.2px;--fh:Nunito, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--hw:800;--fb:Nunito, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--bw:700;--icf:0.192">
+<h2>Option 1: Nunito (one family)</h2><p class="reg">Rounded terminals throughout. Soft, friendly, one family for everything.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>Nunito for wordmark, headings and body</td></tr><tr><th>Licence</th><td>SIL OFL 1.1</td></tr><tr><th>Weights used</th><td>400 body, 700 buttons/unread titles, 800 headings, 900 wordmark</td></tr><tr><th>Google Fonts</th><td><code>family=Nunito:wght@400;700;800;900</code></td></tr><tr><th>Note</th><td>Variable font, one file. Slightly narrow lowercase at 12px; body at 14px stays clear.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> The 900 weight closes up, so it reads as a solid dark bar. <b>48px:</b> just about readable; the heavy weight helps more than the other one-family options. 160px: fine, the warmest of the set.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section><!-- Option 2: Fredoka + Figtree | Google Fonts: family=Fredoka:wght@600&amp;family=Figtree:wght@400;600;700 (full URL in head) -->
+<section class="var" style="--fwm:Fredoka, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--wmw:600;--wmls:0px;--fh:Fredoka, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--hw:600;--fb:Figtree, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--bw:700;--icf:0.206">
+<h2>Option 2: Fredoka + Figtree</h2><p class="reg">Chunky rounded display for wordmark and headings; plain geometric grotesque for body.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>Fredoka (wordmark, h1-h4) + Figtree (body, buttons, meta)</td></tr><tr><th>Licence</th><td>Both SIL OFL 1.1</td></tr><tr><th>Weights used</th><td>Fredoka 600; Figtree 400 body, 600 buttons, 700 unread titles</td></tr><tr><th>Google Fonts</th><td><code>family=Fredoka:wght@600&amp;family=Figtree:wght@400;600;700</code></td></tr><tr><th>Note</th><td>Two families to load. Fredoka is for display only, not for body text.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> The rounded shapes blur into a blob. <b>48px:</b> just about readable; the cap 'S' and 'L' stand out. 160px: fine, bouncy.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section><!-- Option 3: Outfit (one family) | Google Fonts: family=Outfit:wght@400;600;800 (full URL in head) -->
+<section class="var" style="--fwm:Outfit, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--wmw:800;--wmls:-0.4px;--fh:Outfit, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--hw:600;--fb:Outfit, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--bw:600;--icf:0.196">
+<h2>Option 3: Outfit (one family)</h2><p class="reg">Geometric, clean, round 'o' and single-storey 'a'. One family for everything.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>Outfit for wordmark, headings and body</td></tr><tr><th>Licence</th><td>SIL OFL 1.1</td></tr><tr><th>Weights used</th><td>400 body, 600 buttons/headings/unread titles, 800 wordmark</td></tr><tr><th>Google Fonts</th><td><code>family=Outfit:wght@400;600;800</code></td></tr><tr><th>Note</th><td>Capital I and lowercase l look alike, and the 12px meta text has small counters. Check URLs and names at 12px.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> The round, evenly spaced letters merge into a dark bar. <b>48px:</b> weak; 'i' and 'l' blend together. 160px: fine, the crispest.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section><!-- Option 4: Bricolage Grotesque + DM Sans | Google Fonts: family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700 (full URL in head) -->
+<section class="var" style="--fwm:&#x27;Bricolage Grotesque&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--wmw:800;--wmls:-0.6px;--fh:&#x27;Bricolage Grotesque&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--hw:700;--fb:&#x27;DM Sans&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--bw:700;--icf:0.207">
+<h2>Option 4: Bricolage Grotesque + DM Sans</h2><p class="reg">Quirky grotesque display with ink traps and wide caps; neutral geometric body.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>Bricolage Grotesque (wordmark, h1-h4) + DM Sans (body, buttons, meta)</td></tr><tr><th>Licence</th><td>Both SIL OFL 1.1</td></tr><tr><th>Weights used</th><td>Bricolage 700 headings, 800 wordmark (opsz axis auto); DM Sans 400 body, 600 buttons, 700 unread titles</td></tr><tr><th>Google Fonts</th><td><code>family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700</code></td></tr><tr><th>Note</th><td>Most distinctive shape of the set. Bricolage has an optical-size axis, so headings get its tighter, quirkier shapes when large.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> The ink traps vanish and the wide caps squeeze the lowercase. <b>48px:</b> just about readable. 160px: the most distinctive.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section><!-- Option 5: Lilita One + Atkinson Hyperlegible | Google Fonts: family=Lilita+One&amp;family=Atkinson+Hyperlegible:wght@400;700 (full URL in head) -->
+<section class="var" style="--fwm:&#x27;Lilita One&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--wmw:400;--wmls:0.2px;--fh:&#x27;Atkinson Hyperlegible&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--hw:700;--fb:&#x27;Atkinson Hyperlegible&#x27;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Noto Color Emoji&quot;, sans-serif;--bw:700;--icf:0.222">
+<h2>Option 5: Lilita One + Atkinson Hyperlegible</h2><p class="reg">Heavy poster wordmark; body tuned so similar letters (Il1, 0O) are easy to tell apart.</p>
+<table class="meta-t"><tr><th>Fonts</th><td>Lilita One (wordmark only) + Atkinson Hyperlegible (headings, body, buttons)</td></tr><tr><th>Licence</th><td>Both SIL OFL 1.1</td></tr><tr><th>Weights used</th><td>Lilita One 400 (only weight); Atkinson 400 body, 700 headings/buttons/unread titles</td></tr><tr><th>Google Fonts</th><td><code>family=Lilita+One&amp;family=Atkinson+Hyperlegible:wght@400;700</code></td></tr><tr><th>Note</th><td>Lilita is used only for the wordmark, so the UI is Atkinson. The display font shows up nowhere else in the app.</td></tr></table>
+<div class="row">
+ <div><h3>Light</h3><div class="phone light">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div><h3>Dark</h3><div class="phone dark">
+ <div class="bar"><span class="wm">SociaList</span><span class="sp"></span><span class="addbtn">+ Add item</span><span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></span></div>
+ <div class="pad"><div class="card">
+  <div class="ch"><div><div class="h">Bob's list</div><div class="by">By <a class="nm">Bob</a></div></div><span class="dots">&#8942;</span></div>
+  <div class="item unr nextunr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Cat discovers keyboard</div>
+    <div class="prev"><span class="fav">b</span><div class="pv2"><div class="pt">Cat discovers keyboard, writes novel</div><a class="lk">bsky.app/profile/catnews</a></div></div>
+    <div class="meta">From Alice &middot; 2m ago</div>
+    <div class="rx"><span class="r on">&#128569; 3</span><span class="r">&#128571; 1</span><span class="r add">+</span></div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item unr"><span class="cb"></span><div class="it">
+    <div class="ttl b"><span class="dot"></span>Frog sings opera (must watch)</div>
+    <a class="lk">youtube.com/watch?v=frogaria</a>
+    <div class="meta">From Alice &middot; 5m ago</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item"><span class="cb"></span><div class="it">
+    <div class="ttl">Try the lemon pasta from Thursday</div>
+    <div class="meta">From Carol &middot; yesterday</div>
+  </div><span class="dots">&#8942;</span></div>
+  <div class="item done"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="it">
+    <div class="ttl">Bring gift for Alice to party</div>
+    <div class="meta">From Carol &middot; Mon</div>
+  </div><span class="dots">&#8942;</span></div>
+ </div></div>
+ <div class="toast"><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sent to Bob &#127873;</div>
+</div></div>
+ <div class="side">
+  <h3>Wordmark on header bar (22px)</h3>
+  <div class="barbig"><span class="wm">SociaList</span></div>
+  <h3>App icon: wordmark on orange</h3><div class="tiles">
+ <div class="tw"><div class="tile" style="--t:160px"><span>SociaList</span></div><small>160px (shown for 512px)</small></div>
+ <div class="tw"><div class="tile" style="--t:48px"><span>SociaList</span></div><small>48px</small></div>
+ <div class="tw"><div class="tile" style="--t:32px"><span>SociaList</span></div><small>32px favicon</small></div>
+ <div class="tw"><div class="tile zoom" style="--t:32px"><span>SociaList</span></div><small>32px tile, 4&times; zoom (vector, so sharper than a real favicon)</small></div>
+</div>
+  <p class="verd"><b>32px: illegible.</b> It's the best of the six (the heaviest strokes give the most solid shape) but still not readable as a word. <b>48px:</b> the most readable of the six at this size. 160px: strong poster look.</p>
+  <h3>Type scale (Mantine default sizes)</h3>
+  <div class="scales"><div class="scale light">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div><div class="scale dark">
+ <div class="s h1">h1 Bob's list <i>34px</i></div>
+ <div class="s h2">h2 Friends <i>26px</i></div>
+ <div class="s h3">h3 Archived items <i>22px</i></div>
+ <div class="s h4">h4 List settings <i>18px</i></div>
+ <div class="s bmd">Body md: Cat discovers keyboard, writes novel. Il1 0O rn/m <i>16px</i></div>
+ <div class="s bsm">Body sm (compact default): Frog sings opera (must watch) <i>14px</i></div>
+ <div class="s xs">Small / dimmed: From Alice &middot; 2m ago &middot; bsky.app/profile <i>12px</i></div>
+ <div class="s"><span class="btn">+ Add item</span> <span class="btn sub">Cancel</span> <i>button sm 14px / 600</i></div>
+</div></div>
+ </div>
+</div></section>
+</body></html>
