@@ -25,3 +25,18 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
   summary: Resolved. Closes the `ubuntu-latest` CI confirmation and every Story 1.1 split and follow-up entry above, and leaves no open item from Story 1.1.
   evidence: On `ubuntu-latest`, `pnpm check` passed in GitHub Actions on the reverted workflow (98734ce), as the user reported. PR flakeparadigm/socialist#25 merged it and the dependency update (8034983) into `main` as e93a0f2. Stories 1.1b, 1.1c and 1.1d shipped, including the `react/no-danger` fixture and the schema-rejection tests. Story 1-1 is `done` in sprint status.
+- source_spec: none
+  summary: Story 1.2b — container and DB delivery. Covers the Prisma schema seed and the image's forward-only `migrate` command (startup never migrates), the case-sensitive or binary default collation, and the multi-stage, multi-arch image on a musl base (or jemalloc) with a Node heap cap. Also `docker/` Compose running MariaDB 12.3 for dev and tests, the CI image build, and verifying `/healthz` 200/503 against a real MariaDB.
+  evidence: Split from Story 1.2 at the user's request, because it's an independently shippable deliverable that packages the server runtime. 1.2a builds the runtime first (config validation, strict headers and CSP, Pino request logging, `/healthz` with an injected DB pinger, SIGTERM drain) with DB-free tests. 1.2b supplies the real Prisma client and DB behind that pinger.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Test the 10 s drain timeout in `http/main.ts`: when a request is stuck at SIGTERM, the process exits 1 with a fatal `drain timed out` line.
+  evidence: The 1.2a verification-gap review found that removing the timer, or changing its exit code to 0, passes every test. A test needs an injectable timeout or a spawn test longer than 10 s, which fits 1.2b's real-DB drain work.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Verify that `apps/server`'s `start` script (`node src/http/main.ts`) boots, through the 1.2b image entrypoint or CI.
+  evidence: The 1.2a spawn tests run `main.ts` by file path, so a wrong path in the script would pass the suite.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: When 1.2b implements `Db.ping` with the Prisma pool, make sure pings that time out don't accumulate. Make them single-flight or abortable, or rely on driver timeouts.
+  evidence: Unverified, medium if true. `/healthz` stops waiting on a ping after 2 s, but the ping keeps running. To settle it, check whether a hung MariaDB ping holds one of the ~5 pool connections past the driver's query and connect timeouts.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2a-server-runtime.md`
+  summary: Set the Node HTTP server's `keepAliveTimeout` and `headersTimeout` above Traefik's backend idle timeout.
+  evidence: Unverified, medium if true. Node's 5 s keep-alive default is shorter than Traefik's 90 s backend `idleConnTimeout`, which can cause intermittent 502s when the proxy reuses a socket Node has closed. To settle it, check against the deployed Traefik settings in 1.2b.
