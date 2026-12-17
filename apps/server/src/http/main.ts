@@ -4,6 +4,7 @@ import { ConfigError, loadConfig, type Config } from "../core/config.ts";
 import { createLogger } from "../core/logger.ts";
 import { createDb } from "../data/system/index.ts";
 import { startServer } from "./server.ts";
+import { drainOnSignal } from "./shutdown.ts";
 
 /** How long a drain may take before the process gives up and exits 1. */
 const DRAIN_TIMEOUT_MS = 10_000;
@@ -28,23 +29,12 @@ try {
   process.exit(1);
 }
 
-let stopping = false;
-function stop(signal: NodeJS.Signals): void {
-  if (stopping) return;
-  stopping = true;
-  logger.info({ signal }, "shutting down");
-  setTimeout(() => {
-    logger.fatal({ timeoutMs: DRAIN_TIMEOUT_MS }, "drain timed out");
-    process.exit(1);
-  }, DRAIN_TIMEOUT_MS);
-  server.shutdown().then(
-    () => process.exit(0),
-    (err: unknown) => {
-      logger.fatal({ err }, "shutdown failed");
-      process.exit(1);
-    },
-  );
-}
-
-process.once("SIGTERM", stop);
-process.once("SIGINT", stop);
+const stop = drainOnSignal({
+  shutdown: () => server.shutdown(),
+  logger,
+  timeoutMs: DRAIN_TIMEOUT_MS,
+  exit: process.exit,
+});
+// `on`, not `once`: a second signal must reach the (ignoring) handler, not Node's default exit.
+process.on("SIGTERM", stop);
+process.on("SIGINT", stop);

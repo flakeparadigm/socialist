@@ -474,7 +474,7 @@ flowchart TD
 - **Binds:** NFR-5, NFR-10, FR-36, FR-39
 - **Prevents:** config drift, migrations racing start, half-configured boots, and dev setups that diverge from same-origin.
 - **Rule:**
-  - **Image.** One multi-arch image from a multi-stage Dockerfile. Hono serves the SPA, `/graphql`, `/api/auth/*`, `/media/*` and `/healthz` (which pings the DB) on `PORT`, bound to `0.0.0.0`.
+  - **Image.** One image, built in CI for `linux/amd64` (the deploy target), from a multi-stage Dockerfile that stays multi-arch-capable (no hard-coded platform or arch-specific step). Hono serves the SPA, `/graphql`, `/api/auth/*`, `/media/*` and `/healthz` (which pings the DB) on `PORT`, bound to `0.0.0.0`.
   - **Deployer responsibilities.** The deployer supplies MariaDB, a media volume and Traefik for TLS. The deployer also backs up both the DB and the volume.
   - **Config** is env-only and validated at startup, and the app exits if any value is invalid: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `PUBLIC_BASE_URL`, `TRUSTED_PROXIES`, `MEDIA_DIR`, `PORT`.
   - **Commands.** `migrate` and `create-admin` are separate commands in the same image. Neither runs on app start.

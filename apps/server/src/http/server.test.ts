@@ -63,6 +63,18 @@ test("serves the app on the bound port", async () => {
   }
 });
 
+test("keep-alive outlasts Traefik's 90 s idle timeout: keepAliveTimeout 95000, headersTimeout 96000", async () => {
+  const db: Db = { ping: () => Promise.resolve(true), close: () => Promise.resolve() };
+  const server = await startServer({ config, logger, db });
+  try {
+    const bound = vi.mocked(serve).mock.results.at(-1)?.value as Server;
+    expect(bound.keepAliveTimeout).toBe(95_000);
+    expect(bound.headersTimeout).toBe(96_000);
+  } finally {
+    await server.shutdown();
+  }
+});
+
 test("drain: in-flight request completes, new connections are refused, db.close runs once after", async () => {
   const events: string[] = [];
   const db: Db = {
@@ -84,13 +96,21 @@ test("drain: in-flight request completes, new connections are refused, db.close 
   });
 
   const server = await startServer({ config, logger, db, app });
+  // Server-side, so the order doesn't race the client: the response is fully written.
+  const bound = vi.mocked(serve).mock.results.at(-1)?.value as Server;
+  bound.on("request", (req, res) => {
+    if (req.url === "/slow") res.once("finish", () => events.push("response"));
+  });
   // A keep-alive connection with nothing in flight must not hold the drain open.
   await (await fetch(`http://127.0.0.1:${server.port}/healthz`)).text();
 
-  const slow = fetch(`http://127.0.0.1:${server.port}/slow`).then(async (res) => {
-    events.push("response");
-    return { status: res.status, body: await res.text() };
-  });
+  // The fetch reuses that keep-alive socket. Once its response is sent the socket goes idle, and
+  // with the 95 s keep-alive it must still be closed promptly, or this test times out.
+  const slow = fetch(`http://127.0.0.1:${server.port}/slow`).then(async (res) => ({
+    status: res.status,
+    connection: res.headers.get("connection"),
+    body: await res.text(),
+  }));
   await inFlight;
 
   const drained = server.shutdown().then(() => events.push("drained"));
@@ -99,7 +119,8 @@ test("drain: in-flight request completes, new connections are refused, db.close 
   expect(db.close).not.toHaveBeenCalled();
 
   release();
-  expect(await slow).toEqual({ status: 200, body: "done" });
+  // Sent while draining, so the client must not reuse the socket.
+  expect(await slow).toEqual({ status: 200, connection: "close", body: "done" });
   await Promise.all([drained, again]);
   expect(events).toEqual(["response", "db.close", "drained"]);
   expect(db.close).toHaveBeenCalledOnce();
