@@ -22,3 +22,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
   summary: Supersedes the `ubuntu-slim` CI check. Confirm the first GitHub Actions run of `pnpm check` on `ubuntu-latest` is green before treating Story 1.1 as done.
   evidence: `ubuntu-slim` failed twice, because oxlint's JS-plugin allocator pool panics when the container refuses its 4 GiB virtual reservations, even with `--threads=1`. CI was reverted to `ubuntu-latest` (15-minute timeout) at the user's decision. No CI run has passed yet.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-1d-prisma-and-banned-packages.md`
+  summary: Resolved. Closes the `ubuntu-latest` CI confirmation and every Story 1.1 split and follow-up entry above, and leaves no open item from Story 1.1.
+  evidence: On `ubuntu-latest`, `pnpm check` passed in GitHub Actions on the reverted workflow (98734ce), as the user reported. PR flakeparadigm/socialist#25 merged it and the dependency update (8034983) into `main` as e93a0f2. Stories 1.1b, 1.1c and 1.1d shipped, including the `react/no-danger` fixture and the schema-rejection tests. Story 1-1 is `done` in sprint status.
